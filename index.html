@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floyo studio</title>
+<meta name="theme-color" content="#1a1b1e"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a1b1e;--card:#25262b;--card2:#2c2e33;--ink:#e9ecef;--mut:#909296;--line:#373a40;--blue:#4dabf7;--blueBg:rgba(34,139,230,.18);--gen:#f59f00;--ok:#40c057;--bad:#fa5252;--r:8px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:var(--r);border:1px solid var(--line);background:var(--card2);padding:0 14px;cursor:pointer}
+button.link{background:none;border:0;color:var(--blue);font-weight:600;padding:0 6px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card2);padding:10px 12px}
+input:focus,select:focus,textarea:focus{border-color:#228be6;outline:0}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;font-weight:600;color:#c1c2c5;margin:0 0 6px}
+a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+:root{--bg:#1a1b1e;--card:#25262b;--card2:#2c2e33;--line:#373a40;--ink:#c1c2c5;--ink2:#fff;--mut:#909296;--blue:#4dabf7;--blueSolid:#228be6;--r:8px}
+body{font-size:15px;color:var(--ink)}
+.top{background:var(--bg);border-bottom:1px solid var(--line);padding:10px 12px}
+.seg{background:var(--card);border-radius:var(--r)}
+.seg button{font-size:14px;min-height:38px;border-radius:6px;padding:0 6px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card2);box-shadow:none;color:var(--ink2)}
+.pill{display:inline-flex;align-items:center;gap:6px;color:#fab005;background:var(--card);border-color:var(--line);font-weight:700;font-size:14px;min-height:38px;padding:0 12px;border-radius:var(--r)}
+.pill small{color:var(--mut);font-weight:500}
+#gear{min-height:38px;background:var(--card)}
+main{padding:12px 12px 120px}
+.card{background:var(--card);border-radius:12px;margin:0 0 12px}
+.card .hd{padding:16px;gap:12px}.card .hd h2{font-size:18px;font-weight:600;color:var(--ink2)}
+.wf{padding:16px}.wf .t b{font-size:18px;font-weight:600;color:var(--ink2)}.wf .t span{color:var(--mut)}
+.chips{padding:0 16px 16px;gap:12px}
+.chip{min-height:48px;font-size:16px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.chip[aria-pressed=true]{background:rgba(34,139,230,.12);border:2px solid var(--blueSolid);color:var(--blue)}
+.res .t b{color:var(--blue)}.res .t span{color:var(--mut)}
+.lr{background:transparent}
+button.link{color:var(--blue);font-size:16px}
+input,select,textarea{background:var(--card2);border-color:var(--line);color:var(--ink2);border-radius:var(--r)}
+label{color:var(--ink)}
+.bar{background:var(--card);border-top:1px solid var(--line);padding:12px}
+#go{background:#f59f00;border-radius:var(--r);font-weight:700}
+.qty{background:var(--bg)}
+.sheet{background:var(--card);border-radius:16px 16px 0 0}
+.sheet .it{font-size:17px;color:var(--ink2)}
+/* generation card, Civitai feed style */
+.gcard{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);margin:0 0 16px;overflow:hidden}
+.gh{padding:14px 16px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.gh1{display:flex;align-items:center;gap:12px}
+.cnt{display:inline-flex;align-items:center;gap:6px;background:rgba(64,192,87,.15);color:#51cf66;font-weight:700;border-radius:999px;padding:4px 12px}
+.when{color:var(--mut);flex:1}
+.acts{display:flex;gap:2px}
+.ib{background:none;border:0;min-height:40px;width:40px;padding:0;display:grid;place-items:center;color:var(--ink2)}
+.ib.red{color:#ff8787}
+.gh2{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ft{display:inline-flex;align-items:center;gap:5px;background:var(--card2);color:#fab005;font-weight:700;border-radius:999px;padding:3px 12px;font-size:14px}
+.wfb{background:rgba(121,80,242,.22);color:#b197fc;font-weight:700;border-radius:6px;padding:3px 12px;font-size:13px;letter-spacing:.02em}
+.stb{background:rgba(250,82,82,.15);color:#ff8787;font-weight:700;border-radius:6px;padding:3px 10px;font-size:13px}
+.prompt{margin:0;padding:14px 16px 0;color:var(--ink);font-size:16px;line-height:1.5}
+button.more2{padding:0 16px;min-height:36px}
+.rchips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}
+.rc{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-height:48px}
+.rc>span{display:flex;align-items:center;padding:0 14px;font-weight:600;color:var(--ink2);font-size:15px}
+.rc button{border:0;border-left:1px solid var(--line);border-radius:0;background:none;width:44px;padding:0;display:grid;place-items:center;color:var(--ink)}
+.err{margin:8px 16px 0;padding:10px 12px;background:rgba(250,82,82,.1);border-radius:var(--r);color:#ff8787;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px 16px 16px}
+.tile{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card);min-height:0;padding:0;display:block}
+.tim{position:relative;background:#141517}
+.tim img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.tim .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
+.dots{position:absolute;top:8px;right:8px;width:34px;min-height:40px;padding:0;border:0;border-radius:6px;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center}
+.tbar{display:flex;justify-content:space-around;border-top:1px solid var(--line)}
+.tbar button{flex:1;border:0;border-radius:0;background:none;min-height:46px;display:grid;place-items:center;color:var(--ink)}
+.tbar button.on{color:var(--blue)}.tbar button.on-red{color:#fff;background:#c92a2a}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--blueSolid);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lbinfo{color:#adb5bd;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.hi .bd2 span{display:inline-flex;align-items:center;gap:3px}
+.hi{border-radius:var(--r);border:1px solid var(--line)}
+.hgrid{gap:8px}
+.zprev{position:relative;margin:0 auto;border:1px solid var(--line);border-radius:var(--r);background:#141517 center/cover no-repeat;overflow:hidden;touch-action:none;
+ background-color:#141517;background-blend-mode:normal}
+.zprev:not([style*=background-image]){background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:10% 10%}
+.zbox{position:absolute;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:6px;cursor:move;touch-action:none}
+.zbox.act{background:color-mix(in srgb,var(--c) 32%,transparent)}
+.zl{position:absolute;left:4px;top:4px;background:var(--c);color:#111;font-weight:700;font-size:12px;border-radius:4px;padding:1px 6px;pointer-events:none;max-width:calc(100% - 8px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zh{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;background:var(--c);border-radius:6px 0 6px 0;cursor:nwse-resize}
+.zh::after{content:"";position:absolute;right:7px;bottom:7px;width:10px;height:10px;border-right:2px solid #111;border-bottom:2px solid #111}
+.zrow{border-top:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--c)}
+.zt{display:flex;gap:10px;align-items:center}.zt input{flex:1;font-weight:600}
+.zdot{width:28px;height:28px;border-radius:50%;background:var(--c);color:#111;font-weight:700;display:grid;place-items:center;flex:none}
+.zopt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.zopt .chk{min-height:36px}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px max(14px,4vw)}
+.top .in{display:flex;gap:10px;align-items:center;max-width:760px;margin:0 auto}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px;flex:1}
+.seg button{flex:1;border:0;background:none;min-height:40px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.pill{white-space:nowrap;font-weight:800;font-size:15px;color:var(--gen);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px}
+</style>
+<div class="top"><div class="in">
+  <div class="seg" id="views"><button type="button" data-view="create" aria-pressed="true">Create</button><button type="button" data-view="queue" aria-pressed="false">Queue <span id="qn"></span></button><button type="button" data-view="hist" aria-pressed="false">History</button></div>
+  <button type="button" class="pill" id="bal" title="FloTime left, tap to refresh" aria-label="FloTime left">… </button><button type="button" id="gear" aria-label="Settings" style="min-height:40px;padding:0 10px">⚙</button>
+</div></div>
+
+<style>
+main{max-width:760px;margin:0 auto;padding:12px max(14px,4vw) 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 0 16px;overflow:hidden}
+.card .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.card .hd h2{font-size:17px;margin:0;flex:1}
+.card .bd{padding:16px}
+.wf{display:flex;align-items:center;gap:12px;padding:14px}
+.ico{width:52px;height:52px;border-radius:var(--r);background:var(--blueBg);display:grid;place-items:center;flex:none;color:var(--blue)}
+.wf .t{flex:1}.wf .t b{display:block;font-size:18px}.wf .t span{color:var(--mut);font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.chip{border-radius:10px;min-height:44px;font-weight:600;flex:1 1 140px}
+.chip[aria-pressed=true]{background:var(--blueBg);border:2px solid #228be6;color:var(--blue)}
+.res{display:flex;gap:14px;align-items:center;padding:14px 16px}
+.thumb{position:relative;width:64px;height:64px;min-height:64px;padding:0;border:0;border-radius:var(--r);flex:none;display:grid;place-items:center;font-weight:800;color:#fff;font-size:22px;overflow:hidden;background:var(--card2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .cam{position:absolute;right:2px;bottom:2px;font-size:11px;background:rgba(0,0,0,.6);border-radius:4px;padding:1px 3px}
+.res .t{flex:1}.res .t b{display:block;color:var(--blue);font-size:18px;font-weight:600;overflow-wrap:anywhere}.res .t span{font-size:14px;color:var(--mut)}
+.ok{color:var(--ok)}
+.sl{display:grid;grid-template-columns:52px minmax(0,1fr) 56px 52px;gap:12px;align-items:center;padding:0 16px 14px}
+.sl button{padding:0;font-size:22px}
+.sl output{font-weight:800;font-size:18px;text-align:right}
+input[type=range]{accent-color:var(--blue);min-height:32px;padding:0;border:0;background:none}
+.lr{border-top:1px solid var(--line);background:#212226}
+.scope{display:flex;gap:6px;padding:0 16px 14px;flex-wrap:wrap}
+.scope button{min-height:36px;font-size:14px;border-radius:999px}
+.scope button[aria-pressed=true]{background:var(--blueBg);border-color:var(--blue);color:var(--blue);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px 12px}
+.full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;color:var(--ink);font-size:16px}
+.chk input{width:22px;height:22px;min-height:22px;accent-color:var(--blue)}
+.ar{display:flex;gap:8px}.ar button{flex:1}.ar button[aria-pressed=true]{border:2px solid var(--blue);color:var(--blue);background:var(--blueBg)}
+details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;min-height:48px;padding:0 14px;font-weight:600}
+details>summary::after{content:"▾";margin-left:auto;color:var(--mut)}
+details[open]>summary::after{content:"▴"}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0}
+</style>
+<main>
+<section id="create"></section>
+
+<style>
+.tag{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--card2);border:1px solid var(--line)}
+.tag.wfb{background:var(--blueBg);color:var(--blue);border-color:transparent}
+.tag.st-complete{color:var(--ok)}.tag.st-failed{color:var(--bad)}
+.prompt.cut{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.err{color:var(--bad);font-size:14px;padding:0 14px 12px}
+.lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.94);display:flex;flex-direction:column}
+.lb img{flex:1;min-height:0;width:100%;object-fit:contain}
+.lb .ctl{display:flex;gap:8px;padding:10px max(12px,4vw) calc(10px + env(safe-area-inset-bottom,0px))}
+.lb .ctl>*{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--r);background:#2c2e33;color:#fff;border:0;text-decoration:none;font-weight:600}
+</style>
+<style>
+.hbar{position:sticky;top:61px;z-index:4;background:var(--bg);padding:8px 0 10px;display:flex;flex-direction:column;gap:8px}
+.crow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.crow button{flex:none;min-height:38px;border-radius:999px;font-size:14px;font-weight:600;padding:0 14px}
+.crow button[aria-pressed=true]{background:#228be6;border-color:#228be6;color:#fff}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.hi{position:relative;border:0;padding:0;border-radius:6px;overflow:hidden;background:var(--card2);aspect-ratio:2/3;min-height:0;display:block;width:100%}
+.hi img{width:100%;height:100%;object-fit:cover;display:block}
+.hi .bd2{position:absolute;left:4px;bottom:4px;display:flex;gap:3px}
+.hi .bd2 span{background:rgba(0,0,0,.65);border-radius:4px;padding:1px 5px;font-size:12px;color:#fff}
+.hi .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:13px;padding:6px;overflow-wrap:anywhere}
+.hi[aria-pressed=true]{outline:3px solid #228be6;outline-offset:-3px}
+.hi[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#228be6;color:#fff;display:grid;place-items:center;font-weight:800}
+.selbar{display:flex;gap:6px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px}
+.selbar button{flex:1 1 auto;min-height:40px;font-size:14px}
+.lb .meta2{padding:6px max(12px,4vw);display:flex;flex-direction:column;gap:6px;color:#fff;font-size:14px}
+.lb .rate{display:flex;gap:8px}.lb .rate button{flex:1;min-height:44px;background:#2c2e33;border:0;color:#fff;font-size:18px}
+.lb .rate button[aria-pressed=true]{background:#228be6}
+.lb .tg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lb .tg span{background:#373a40;border-radius:999px;padding:4px 10px}
+.lb .tg button{min-height:34px;font-size:13px;background:#2c2e33;border:0;color:#fff;border-radius:999px}
+</style>
+<section id="hist" hidden><div class="hbar">
+ <input id="hq" type="search" placeholder="Search tags, prompts, file names" aria-label="Search history">
+ <div class="crow" id="hrate"></div><div class="crow" id="hfold"></div><div id="hsel"></div></div>
+ <div class="hgrid" id="hgrid"></div><div style="padding:14px 0"><button type="button" id="hsync" style="width:100%">Load older runs from Floyo</button></div>
+ <p class="note" id="hempty" hidden>No images match.</p></section>
+<section id="queue" hidden>
+  <p class="note" id="qempty">Your generations appear here. Tap a tile to open the image; the ⋮ menu remixes it or sends it to the next step.</p>
+  <div id="qlist"></div>
+</section>
+</main>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px max(14px,4vw) calc(10px + env(safe-area-inset-bottom,0px))}
+.bar .in{display:flex;gap:10px;max-width:760px;margin:0 auto;align-items:stretch}
+.qty{display:grid;grid-template-columns:36px 34px 36px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:var(--r);text-align:center}
+.qty button{border:0;background:none;padding:0;font-size:22px;min-height:52px}
+.qty b{font-size:22px;line-height:1}.qty small{display:block;font-size:11px;color:var(--mut)}
+#go{flex:1;min-height:56px;background:var(--gen);border:0;color:#fff;font-size:20px;font-weight:700;border-radius:var(--r)}
+#go:disabled{opacity:.55}
+#msg{max-width:760px;margin:6px auto 0;font-size:14px;color:var(--mut);min-height:1em}
+</style>
+<div class="bar"><div class="in">
+  <div class="qty" id="qtyBox"><button type="button" id="qm" aria-label="Fewer">−</button><div><b id="qv">4</b><small>QTY</small></div><button type="button" id="qp" aria-label="More">+</button></div>
+  <button type="button" id="go">Generate</button>
+</div><div id="msg"></div></div>
+
+<style>
+.sheetBg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:760px;max-height:85vh;overflow:auto;border-radius:18px 18px 0 0;padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:8px 18px 6px;font-size:15px;color:var(--mut);font-weight:600}
+.sheet .it{display:block;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:14px 18px;font-size:18px;min-height:56px}
+.sheet .it small{display:block;color:var(--mut);font-size:13px}
+.sheet .it.danger{color:var(--bad)}
+.sheet .custom{display:flex;gap:8px;padding:8px 18px}
+.sheet hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+</style>
+<div id="sheet" hidden></div>
+<div id="lb" hidden></div>
+
+<script>
+{
+const SERVER="Floyo MCP";
+const CKPTS=["_td/sdxl/WAI-Nsfw-Illustrious-17.safetensors"];
+const LORAS0=["Vulcan_Illust-000009_1561147.safetensors","Werfox_Style_Illustrious-000008.safetensors","ZC1K.safetensors"];
+const UPS=["4x-UltraSharp.pth","RealESRGAN_x2.pth","4xNomos8kDAT.pth","4x-ClearRealityV1.pth","2x-sudo-UltraCompact.pth"];
+const SAMPLERS=["dpmpp_2m","euler_ancestral","euler","dpmpp_2m_sde","dpmpp_sde","ddpm","uni_pc"];
+const SCHEDS=["karras","normal","beta","sgm_uniform","simple","exponential"];
+const WF={txt:["Text to Image","Generate from your prompt"],hires:["Image Hires Fix","Upscale and redraw"],up:["Upscale","Tile upscale, adds detail"],face:["Image Face Fix","Redraw his face with his LoRA"],area:["Fix Area","Redraw one rectangle, keep colors"]};
+const NEG="((realistic, photorealistic)), anthro, worst quality, low quality, artist name, blurry, jpeg artifacts, lowres, censor, abs:1.3, toned abs, toned body, muscular abs, muscular abdomen, muscular stomach, fat, toned stomach, clothed silhouettes, bad eyes, exotropia, looking at viewer, feminine, sissy, female, girly, child, kid, young, teenage, femboy, old, sfw, pants, shirt, background character wearing footwear, thong, g-string, shorts, pants, (cross-eyed, strabismus, lazy eye, mismatched pupils, asymmetrical eyes, wall-eyed:1.2)";
+const DEF={view:"create",wf:"txt",ckpt:CKPTS[0],clipSkip:true,sampler:"dpmpp_2m",scheduler:"karras",cfg:4,steps:40,seedMode:"random",seed:159988777859105,qty:4,w:832,h:1216,
+ loras:[{n:"Vulcan_Illust-000009_1561147.safetensors",m:0.7,c:0.7,scope:"char"},{n:"Werfox_Style_Illustrious-000008.safetensors",m:0.8,c:0.8,scope:"all"},{n:"ZC1K.safetensors",m:0.6,c:0.6,scope:"all"}],
+ regional:true,zbg:true,
+ zones:[{name:"Him",x:0.35,y:0,w:0.65,h:1,str:1,char:true,p:"1boy, male, human, dark human skintone, spanish, italian, brown undercut hair, stubble, dark brown eyes, against wall, leaning back, confident, smirk, slight blush, (black jockstrap with red accents, bulge:1.3), black leather fingerless gloves, black jordan air 1 sneakers with red accents, thick thighs, black leather collar with thick silver spikes, harness, big round puffy pectorals, nipples, (flat smooth stomach:1.2), @zc1k"},
+  {name:"Background men",x:0,y:0,w:0.45,h:1,str:1,char:false,p:"multiple boys, background characters, muscular, (completely nude:1.35), naked men, standing, large penis, barefoot"}],
+ glob:"masterpiece, best quality, amazing quality, very aesthetic, absurdres, nsfw,\n(solo focus:1.2), male focus, multiple boys, indoors, nightclub, gay cruising club, very dim, ambient neon lights, dark club spotlights, deep dark shadows, full body",
+ main:"1boy, male, human, dark human skintone, spanish, italian, brown undercut hair, stubble, dark brown eyes, against wall, leaning back, confident, smirk, slight blush, (black jockstrap with red accents, bulge:1.3), black leather fingerless gloves, black jordan air 1 sneakers with red accents, thick thighs, black leather collar with thick silver spikes, harness, big round puffy pectorals, nipples, (flat smooth stomach:1.2), @zc1k",
+ bg:"multiple boys, background characters, muscular, (completely nude:1.35), naked men, standing, large penis, barefoot",neg:NEG,
+ pose:{on:true,img:"#inputs/53ecbf21fd0e6763b74e121bdf3d2518 (1).jpg",cn:"OpenPoseXL2.safetensors",str:0.5,end:0.5},
+ img:{path:"",name:"",w:832,h:1216},
+ hires:{scale:1.5,denoise:0.35,steps:40,up:"RealESRGAN_x2.pth"},
+ up:{by:2,denoise:0.15,steps:30,up:"4x-UltraSharp.pth",tw:1248,th:1216,pad:128,blur:32,seam:"None",loras:false,
+  pos:"masterpiece, best quality, amazing quality, very aesthetic, absurdres, highly detailed, sharp focus, clean lineart, detailed skin, detailed texture, detailed background, indoors, nightclub, very dim, ambient neon lights, dark club spotlights, deep dark shadows",
+  neg:"((realistic, photorealistic)), worst quality, low quality, blurry, jpeg artifacts, lowres, (abs, six pack, abdominal muscles, muscle definition:1.3), (extra head, extra face, multiple heads, extra limbs, extra arms, extra legs, duplicate, extra nipples:1.4), (pants, trousers, jeans, shorts:1.3), (cross-eyed, strabismus, asymmetrical eyes:1.2), text, watermark, signature"},
+ face:{str:1,denoise:0.6,steps:30,fromX:0.35,drop:100,det:"bbox/face_yolov8m.pt",match:true,
+  pos:"masterpiece, best quality, amazing quality, detailed, 1boy, male, face, dark human skintone, spanish, italian, brown undercut hair, (stubble:1.1), short stubble, (no beard:1.2), dark brown eyes, (symmetrical eyes:1.2), both eyes looking to the side, smirk, slight blush, black leather collar with silver spikes, dim lighting, neon lights",
+  neg:"(beard, full beard, thick beard:1.3), (cross-eyed, strabismus, lazy eye, mismatched pupils, asymmetrical eyes, wall-eyed:1.3), worst quality, low quality, blurry, (realistic, photorealistic), anthro, female, child"},
+ area:{x:0,y:1024,w:1024,h:2048,denoise:0.45,steps:30,feather:128,match:true,loras:true,
+  pos:"masterpiece, best quality, amazing quality, very aesthetic, absurdres, detailed, multiple boys, background characters, muscular, completely nude, naked men, standing, detailed faces, (detailed hands:1.2), (five fingers:1.1), relaxed hands, defined anatomy, clearly separate bodies, large penis, barefoot, indoors, nightclub, very dim, ambient neon lights, deep dark shadows",
+  neg:NEG+", (bad hands, deformed hands, fused fingers, extra fingers, missing fingers, claw hands:1.3), (fused bodies, merged bodies, extra limbs:1.3)"}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ZC=["#4dabf7","#ff922b","#51cf66","#cc5de8","#fcc419","#ff6b6b","#22b8cf","#f06595"];
+function loadState(st){const n=merge(clone(DEF),st||{});if(st&&!st.zones&&st.main!=null){const hx=+(st.hisX??0.35),bw=+(st.bgW??0.45);
+ n.zones=[{name:"Him",x:hx,y:0,w:1-hx,h:1,str:1,char:true,p:st.main},{name:"Background",x:0,y:0,w:bw,h:1,str:1,char:false,p:st.bg||""}]}return n}
+const zoneText=st=>[st.glob,...(st.zones||[]).map(z=>z.p),st.main].filter(Boolean).join(", ");
+const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k]))merge(a[k],b[k]);else a[k]=b[k]}return a};
+let S=clone(DEF),jobs=[],hist=[],team=null,mcp=null,db=null,loraNames=[...LORAS0],ckptNames=[...CKPTS];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=ms=>{if(ms==null)return"…";const s=Math.round(ms/1000);return Math.floor(s/60)+"m "+String(s%60).padStart(2,"0")+"s"};
+const short=n=>String(n||"").split("/").pop().replace(/\.(safetensors|ckpt|pth)$/,"").replace(/[_-]+/g," ");
+const hue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
+const msg=t=>{$("msg").textContent=t};
+const g=p=>p.split(".").reduce((o,k)=>o?.[k],S);
+const sv=(p,v)=>{const k=p.split(".");let o=S;k.slice(0,-1).forEach(x=>o=o[x]);o[k.at(-1)]=v};
+let thumbs={};try{thumbs=JSON.parse(localStorage.getItem("thumbs")||"{}")}catch(e){}
+const thumb=n=>{const u=thumbs[n];return `<button type="button" class="thumb" data-thumb="${esc(n)}" aria-label="Set picture for ${esc(short(n))}" ${u?"":`style="background:hsl(${hue(n)} 45% 35%)"`}>${u?`<img src="${esc(u)}" alt="">`:esc(short(n).slice(0,1).toUpperCase()||"?")}<span class="cam">📷</span></button>`};
+function setThumb(n){const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+ inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;try{const bmp=await createImageBitmap(f);const sz=192,c=document.createElement("canvas");c.width=c.height=sz;
+  const sc=Math.max(sz/bmp.width,sz/bmp.height),w=bmp.width*sc,h=bmp.height*sc;c.getContext("2d").drawImage(bmp,(sz-w)/2,(sz-h)/4,w,h);
+  thumbs[n]=c.toDataURL("image/jpeg",0.85);localStorage.setItem("thumbs",JSON.stringify(thumbs));render()}catch(e){msg("Could not read that picture.")}};inp.click()}
+const snap=()=>{try{localStorage.setItem("state",JSON.stringify(S))}catch(e){}};
+
+const I=(d,sz=20)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',photo:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+ heart:'<path d="M19.5 12.6 12 20l-7.5-7.4A5 5 0 1 1 12 6a5 5 0 1 1 7.5 6.6z"/>',up:'<path d="M7 11v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3a4 4 0 0 0 4-4V6a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a3 3 0 0 1-3 2h-7a3 3 0 0 1-3-3"/>',
+ down:'<path d="M7 13V5a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h3a4 4 0 0 1 4 4v1a2 2 0 0 0 4 0v-5h3a2 2 0 0 0 2-2l-1-5a3 3 0 0 0-3-2h-7a3 3 0 0 0-3 3"/>',
+ dots:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',shuffle:'<path d="M18 4l3 3-3 3M18 20l3-3-3-3M3 7h3a5 5 0 0 1 5 5 5 5 0 0 0 5 5h5M21 7h-5a4.9 4.9 0 0 0-4 2.2M3 17h3a4.9 4.9 0 0 0 4-2.2"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+// ---------- create view ----------
+const F=(p,lab,type="number",o={})=>{const v=g(p),id="f_"+p.replace(/\./g,"_");
+ if(type==="check")return `<label class="chk ${o.full?"full":""}"><input type="checkbox" id="${id}" data-p="${p}" ${v?"checked":""}>${esc(lab)}</label>`;
+ if(type==="area")return `<div class="full"><label for="${id}">${esc(lab)}</label><textarea id="${id}" data-p="${p}">${esc(v)}</textarea></div>`;
+ if(type==="sel")return `<div><label for="${id}">${esc(lab)}</label><select id="${id}" data-p="${p}">${o.list.map(x=>`<option ${x==v?"selected":""}>${esc(x)}</option>`).join("")}</select></div>`;
+ return `<div class="${o.full?"full":""}"><label for="${id}">${esc(lab)}</label><input id="${id}" data-p="${p}" type="${type}" ${type==="number"?`step="${o.step||"any"}" data-num="1"`:""} value="${esc(v)}"></div>`};
+const slider=(p,lab,min,max,step)=>`<div class="full"><label for="s_${p}">${esc(lab)}</label><div class="sl" style="padding:0"><button type="button" data-step="${p}:-${step}" aria-label="Less">−</button><input type="range" id="s_${p}" data-p="${p}" data-num="1" min="${min}" max="${max}" step="${step}" value="${esc(g(p))}"><output>${esc(g(p))}</output><button type="button" data-step="${p}:${step}" aria-label="More">+</button></div></div>`;
+const icon=`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg>`;
+function loraCard(l,i){const showScope=S.wf!=="face";return `<div class="lr">
+ <div class="res">${thumb(l.n)}
+  <div class="t"><b>${esc(short(l.n)||"Pick a LoRA")}</b><span>${l.scope==="char"?"Character":"Whole image"} · <span class="ok">● Ready</span></span></div>
+  <button type="button" class="link" data-swaplora="${i}">Swap</button><button type="button" class="link" data-rmlora="${i}" aria-label="Remove" style="color:var(--bad)">🗑</button></div>
+ <div class="sl"><button type="button" data-step="loras.${i}.m:-0.05" aria-label="Less">−</button><input type="range" aria-label="Strength" data-p="loras.${i}.m" data-num="1" data-link="${l.split?"":"loras."+i+".c"}" min="0" max="1.5" step="0.05" value="${esc(l.m)}"><output>${Number(l.m).toFixed(2)}</output><button type="button" data-step="loras.${i}.m:0.05" aria-label="More">+</button></div>
+ ${l.split?`<div class="sl"><span class="note" style="margin:0">clip</span><input type="range" aria-label="Clip strength" data-p="loras.${i}.c" data-num="1" min="0" max="1.5" step="0.05" value="${esc(l.c)}"><output>${Number(l.c).toFixed(2)}</output><span></span></div>`:""}
+ ${showScope?`<div class="scope"><button type="button" data-scope="${i}:all" aria-pressed="${l.scope!=="char"}">Whole image</button><button type="button" data-scope="${i}:char" aria-pressed="${l.scope==="char"}">Character${S.regional?" (his zone)":""}</button><button type="button" data-split="${i}" aria-pressed="${!!l.split}">Separate clip</button></div>`:""}
+</div>`}
+function viewCreate(){const w=S.wf,isImg=w!=="txt";
+ const loraList=(w==="up"&&!S.up.loras)||(w==="area"&&!S.area.loras)?[]:S.loras.map((l,i)=>[l,i]).filter(([l])=>w!=="face"||l.scope==="char");
+ return `
+ <div class="card"><div class="wf"><div class="ico">${icon}</div><div class="t"><b>${esc(WF[w][0])}</b><span>${esc(WF[w][1])}</span></div><button type="button" class="link" id="chWf">Change ▾</button></div>
+  ${w==="txt"?`<div class="chips"><button type="button" class="chip" data-tog="regional" aria-pressed="${S.regional}">Regional zones</button><button type="button" class="chip" data-tog="pose.on" aria-pressed="${S.pose.on}">Pose (OpenPose)</button></div>`:""}</div>
+ ${isImg?`<div class="card"><div class="res"><div class="thumb" style="background:var(--blueBg);color:var(--blue)">${icon}</div><div class="t"><b>${esc(S.img.name||"No image picked")}</b><span>${S.img.path?esc(S.img.w+"×"+S.img.h):"Pick from your Floyo outputs, or use ⋮ in Queue"}</span></div><button type="button" class="link" data-pick="img">Change</button></div></div>`:""}
+ <div class="card"><div class="hd"><h2>Ecosystem Illustrious</h2></div>
+  <div class="res">${thumb(S.ckpt)}<div class="t"><b>${esc(short(S.ckpt))}</b><span class="ok">● Loaded</span></div><button type="button" class="link" id="swapCk">Swap</button></div></div>
+ <div class="card"><div class="hd"><h2>Additional Resources <span class="tag">${loraList.length}</span></h2>${w==="up"?`<label class="chk" style="min-height:0"><input type="checkbox" data-p="up.loras" ${S.up.loras?"checked":""}>Use</label>`:w==="area"?`<label class="chk" style="min-height:0"><input type="checkbox" data-p="area.loras" ${S.area.loras?"checked":""}>Use</label>`:""}<button type="button" id="addLora">+ Add</button></div>
+  ${loraList.map(([l,i])=>loraCard(l,i)).join("")||`<div class="bd note">${w==="face"?"Face fix uses LoRAs marked Character.":"No LoRAs."}</div>`}
+  ${w==="face"?`<div class="bd">${slider("face.str","Character LoRA strength for the face",0,1.5,0.05)}</div>`:""}</div>
+ ${promptCard()}
+ ${paramsCard()}`}
+function promptCard(){const w=S.wf;
+ if(w==="up")return `<div class="card"><div class="bd grid">${F("up.pos","Tile prompt (no character words)","area")}${F("up.neg","Tile negative","area")}</div></div>`;
+ if(w==="face")return `<div class="card"><div class="bd grid">${F("face.pos","Face prompt","area")}${F("face.neg","Face negative","area")}</div></div>`;
+ if(w==="area")return `<div class="card"><div class="bd grid">${F("area.pos","Area prompt","area")}${F("area.neg","Area negative","area")}</div></div>`;
+ return `<div class="card"><div class="bd grid">
+  ${F("glob",S.regional?"Prompt · whole image (scene, light, quality)":"Prompt","area")}
+  ${F("neg","Negative prompt","area")}
+ </div></div>${zoneCard()}`}
+function lastImg(){for(const j of [...jobs,...hist])for(const o of (j.outputs||[]))if(!o.temp&&o.url&&Date.now()-o.t<(LINK_S-600)*1000&&(j.wf==="txt"))return o.url;return ""}
+const pct=v=>Math.round(v*100);
+function zoneCard(){const bg=S.zbg?lastImg():"",reg=S.regional;
+ return `<div class="card"><div class="hd"><h2>${reg?"Zones":"Character / subjects"}</h2>${reg?`<label class="chk" style="min-height:0;margin:0"><input type="checkbox" data-p="zbg" ${S.zbg?"checked":""}>Last image</label>`:""}<button type="button" id="addZone">${I(IC.plus,16)} Zone</button></div>
+ ${reg?`<div class="bd" style="padding-bottom:6px"><div id="zprev" class="zprev" style="aspect-ratio:${S.w}/${S.h};width:min(100%,calc(60vh * ${S.w} / ${S.h}));${bg?`background-image:url('${esc(bg)}')`:""}">${S.zones.map((z,i)=>`<div class="zbox" data-z="${i}" style="left:${z.x*100}%;top:${z.y*100}%;width:${z.w*100}%;height:${z.h*100}%;--c:${ZC[i%ZC.length]}"><span class="zl">${i+1} ${esc(z.name)}</span><span class="zh" data-zh="${i}" aria-hidden="true"></span></div>`).join("")}</div>
+ <p class="note">Drag a zone to move it, drag its corner to resize. Where zones overlap, both prompts apply. The prompt above covers the whole image.</p></div>`:""}
+ ${S.zones.map((z,i)=>`<div class="zrow" style="--c:${ZC[i%ZC.length]}"><div class="zt"><span class="zdot">${i+1}</span><input aria-label="Zone name" data-p="zones.${i}.name" value="${esc(z.name)}"><button type="button" class="ib red" data-zdel="${i}" aria-label="Remove zone">${I(IC.trash)}</button></div>
+  <textarea aria-label="Zone ${i+1} prompt" data-p="zones.${i}.p">${esc(z.p)}</textarea>
+  <div class="zopt"><label class="chk"><input type="checkbox" data-p="zones.${i}.char" ${z.char?"checked":""}>Character LoRAs here</label>${reg?`<span class="note" style="margin:0">${pct(z.x)}%, ${pct(z.y)}% · ${pct(z.w)}×${pct(z.h)}%</span>`:""}</div>
+  ${reg?`<div class="sl" style="padding:0"><span class="note" style="margin:0">Strength</span><input type="range" aria-label="Zone strength" data-p="zones.${i}.str" data-num="1" min="0.1" max="1.5" step="0.05" value="${esc(z.str)}"><output>${esc(z.str)}</output><span></span></div>`:""}</div>`).join("")}
+ ${!reg?`<p class="note" style="padding:0 16px 14px">Regional zones are off, so all of these prompts are joined into one.</p>`:""}</div>`}
+// zone dragging
+let ZD=null;
+document.addEventListener("pointerdown",e=>{const box=e.target.closest(".zbox");if(!box)return;const pv=$("zprev"),r=pv.getBoundingClientRect(),i=+box.dataset.z,z=S.zones[i];
+ ZD={i,mode:e.target.dataset.zh!=null?"size":"move",x0:e.clientX,y0:e.clientY,W:r.width,H:r.height,z0:{...z},box};box.setPointerCapture(e.pointerId);box.classList.add("act");e.preventDefault()});
+document.addEventListener("pointermove",e=>{if(!ZD)return;const dx=(e.clientX-ZD.x0)/ZD.W,dy=(e.clientY-ZD.y0)/ZD.H,z=S.zones[ZD.i],o=ZD.z0,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),q=v=>Math.round(v*100)/100;
+ if(ZD.mode==="move"){z.x=q(cl(o.x+dx,0,1-o.w));z.y=q(cl(o.y+dy,0,1-o.h))}else{z.w=q(cl(o.w+dx,0.05,1-o.x));z.h=q(cl(o.h+dy,0.05,1-o.y))}
+ Object.assign(ZD.box.style,{left:z.x*100+"%",top:z.y*100+"%",width:z.w*100+"%",height:z.h*100+"%"})});
+document.addEventListener("pointerup",()=>{if(!ZD)return;ZD=null;snap();render()});
+function paramsCard(){const w=S.wf;const common=`${F("sampler","Sampler","sel",{list:SAMPLERS})}${F("scheduler","Scheduler","sel",{list:SCHEDS})}
+  ${slider("cfg","CFG scale",1,10,0.5)}
+  <div><label for="f_seedMode">Seed</label><select id="f_seedMode" data-p="seedMode"><option value="random" ${S.seedMode==="random"?"selected":""}>Random</option><option value="fixed" ${S.seedMode==="fixed"?"selected":""}>Fixed</option></select></div>${F("seed","Seed value","number",{step:1})}
+  ${F("clipSkip","Clip skip 2","check",{full:1})}`;
+ let own="";
+ if(w==="txt")own=`<div class="full"><label>Aspect ratio</label><div class="ar">${[["Portrait",832,1216],["Square",1024,1024],["Landscape",1216,832]].map(([n,a,b])=>`<button type="button" data-ar="${a}x${b}" aria-pressed="${S.w==a&&S.h==b}">${n}<br><small>${a}×${b}</small></button>`).join("")}</div></div>
+  ${slider("steps","Steps",10,60,1)}
+  ${S.pose.on?`<div class="full"><label>Pose reference</label><div class="res" style="padding:0"><div class="t"><b style="font-size:15px">${esc(S.pose.img.split("/").pop())}</b></div><button type="button" class="link" data-pick="pose">Change</button></div></div>${F("pose.cn","ControlNet model","text",{full:1})}${slider("pose.str","Pose strength",0,1.5,0.05)}${slider("pose.end","Pose ends at",0,1,0.05)}`:""}`;
+ if(w==="hires")own=`${slider("hires.scale","Upscale",1,2,0.05)}${slider("hires.denoise","Denoise",0,1,0.05)}${slider("hires.steps","Steps",10,60,1)}${F("hires.up","Upscale model","sel",{list:UPS})}`;
+ if(w==="up")own=`${slider("up.by","Upscale by",1,4,0.5)}${slider("up.denoise","Denoise",0,0.6,0.05)}${slider("up.steps","Steps",10,60,1)}${F("up.up","Upscale model","sel",{list:UPS})}${F("up.tw","Tile width","number",{step:8})}${F("up.th","Tile height","number",{step:8})}${F("up.pad","Tile padding","number",{step:8})}${F("up.blur","Mask blur","number",{step:1})}${F("up.seam","Seam fix","sel",{list:["None","Band Pass","Half Tile","Half Tile + Intersections"]})}`;
+ if(w==="face")own=`${slider("face.denoise","Denoise",0,1,0.05)}${slider("face.steps","Steps",10,60,1)}${slider("face.fromX","Only faces right of",0,1,0.05)}${F("face.drop","Skip faces smaller than (px)","number",{step:1})}${F("face.det","Face detector","text",{full:1})}${F("face.match","Keep original colors","check",{full:1})}`;
+ if(w==="area")own=`${F("area.x","Left (px)","number",{step:8})}${F("area.y","Top (px)","number",{step:8})}${F("area.w","Width (px)","number",{step:8})}${F("area.h","Height (px)","number",{step:8})}${slider("area.denoise","Denoise",0,1,0.05)}${slider("area.steps","Steps",10,60,1)}${F("area.feather","Soft edge (px)","number",{step:8})}${F("area.match","Keep original colors","check")}`;
+ const imgSize=w!=="txt"?`${F("img.w","Input width (px)","number",{step:8})}${F("img.h","Input height (px)","number",{step:8})}`:"";
+ return `<div class="card"><details ${w!=="txt"?"open":""}><summary>Advanced settings</summary><div class="bd grid">${own}${imgSize}${common}</div></details></div>`}
+function render(){
+ $("views").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===S.view));
+ $("create").hidden=S.view!=="create";$("queue").hidden=S.view!=="queue";$("hist").hidden=S.view!=="hist";
+ if(S.view==="create")$("create").innerHTML=viewCreate();else if(S.view==="queue")drawQueue();else drawHist();
+ $("qtyBox").style.visibility=S.wf==="txt"?"visible":"hidden";document.querySelector(".bar").hidden=S.view==="hist";$("qv").textContent=S.qty;
+ $("go").textContent=S.wf==="txt"?"Generate":WF[S.wf][0].replace("Image ","");
+ const active=jobs.filter(j=>!["complete","failed","canceled"].includes(j.status)).length;$("qn").textContent=active?`(${active})`:"";}
+
+// ---------- events ----------
+document.addEventListener("input",e=>{const t=e.target,p=t.dataset?.p;if(!p)return;
+ let v=t.type==="checkbox"?t.checked:t.value;if(t.dataset.num)v=v===""?"":Number(v);sv(p,v);
+ if(t.dataset.link)sv(t.dataset.link,v);
+ const o=t.parentElement.querySelector("output");if(o)o.textContent=t.type==="range"&&String(p).includes("loras")?Number(v).toFixed(2):v;
+ if(t.type==="checkbox"||t.tagName==="SELECT")render();snap()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest("#sheet"))return;const d=b.dataset;
+ if(d.view){S.view=d.view;render();snap();window.scrollTo({top:0})}
+ else if(d.tog){sv(d.tog,!g(d.tog));render();snap()}
+ else if(d.ar){const [a,c]=d.ar.split("x").map(Number);S.w=a;S.h=c;render();snap()}
+ else if(d.step){const [p,st]=d.step.split(":");const cur=Number(g(p))||0;const v=Math.round((cur+Number(st))*100)/100;sv(p,Math.max(0,v));const l=p.match(/^loras\.(\d+)\.m$/);if(l&&!S.loras[+l[1]].split)S.loras[+l[1]].c=g(p);render();snap()}
+ else if(d.scope){const [i,s]=d.scope.split(":");S.loras[+i].scope=s;render();snap()}
+ else if(d.split){const l=S.loras[+d.split];l.split=!l.split;if(!l.split)l.c=l.m;render();snap()}
+ else if(d.rmlora){S.loras.splice(+d.rmlora,1);render();snap()}
+ else if(d.swaplora)pickLora(+d.swaplora);
+ else if(d.pick)openPicker(d.pick);
+ else if(d.thumb)setThumb(d.thumb);
+ else if(b.id==="addLora")pickLora(-1);
+ else if(b.id==="addZone"){S.zones.push({name:"Zone "+(S.zones.length+1),x:0.25,y:0.25,w:0.5,h:0.5,str:1,char:false,p:""});render();snap()}
+ else if(d.zdel){S.zones.splice(+d.zdel,1);render();snap()}
+ else if(b.id==="swapCk")pickCkpt();
+ else if(b.id==="chWf")sheet("Workflow",Object.entries(WF).map(([k,[n,s]])=>({label:n,sub:s,act:()=>{S.wf=k;render();snap()}})));
+ else if(b.id==="qm"){S.qty=Math.max(1,S.qty-1);render();snap()}
+ else if(b.id==="qp"){S.qty=Math.min(4,S.qty+1);render();snap()}
+ else if(b.id==="bal")refreshBalance().catch(()=>{});
+ else if(b.id==="gear")settings()});
+function settings(){sheet("Settings",[{label:KEY?"Change API key":"Add API key",sub:KEY?"Key saved on this phone only":"Floyo › Team Settings › Floyo API",act:askKey},
+ {label:"Upload image to Floyo",sub:"Adds a photo to your Floyo inputs (pose, img2img)",act:uploadImg},
+ {label:"Back up history, tags & folders",sub:"Saves a file you can restore on another phone",act:backup},{label:"Restore from backup",act:restore},
+ {label:"Reset settings to my defaults",act:()=>{S=clone(DEF);render();snap()}},
+ ...(KEY?[{label:"Remove API key",danger:1,act:()=>{KEY="";localStorage.removeItem("floyo_key");$("bal").innerHTML=I(IC.clock,18)+" –";msg("Key removed.")}}]:[])])}
+function askKey(){sheet("Paste your Floyo API key",[],{ph:"Floyo API key",act:async v=>{KEY=v.trim();localStorage.setItem("floyo_key",KEY);msg("Testing connection…");
+ try{await refreshBalance();msg("Connected to Floyo ✓");loadLoras()}catch(e){}}});setTimeout(()=>{const i=$("shIn");if(i){i.type="password";i.autocomplete="off"}},0)}
+function uploadImg(){const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.onchange=async()=>{const f=inp.files?.[0];if(!f)return;msg("Uploading…");
+ try{const fd=new FormData();fd.append("file",f);fd.append("path","/studio");fd.append("on_conflict","rename");
+  const r=await fetch("https://cdn.floyo.ai/upload",{method:"POST",headers:{Authorization:"Bearer "+KEY},body:fd});const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error?.message||j.error||("HTTP "+r.status));msg("Uploaded: "+j.input_path+". Pick it with Change.")}catch(e){msg(e instanceof TypeError?blockedMsg:"Upload failed: "+e.message)}};inp.click()}
+function backup(){const data={v:1,at:new Date().toISOString(),runs:LS.get("runs",[]),meta:META,folders:FOLDERS,thumbs,models:LS.get("models",{}),state:S};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="floyo-studio-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove()}
+function restore(){const inp=document.createElement("input");inp.type="file";inp.accept="application/json,.json";inp.onchange=async()=>{try{const d=JSON.parse(await inp.files[0].text());
+ const known=new Set(hist.map(j=>j.id));(d.runs||[]).forEach(j=>{if(!known.has(j.id))hist.push(j)});META={...d.meta,...META};FOLDERS=[...new Set([...FOLDERS,...(d.folders||[])])];thumbs={...d.thumbs,...thumbs};
+ localStorage.setItem("meta",JSON.stringify(META));saveFolders();localStorage.setItem("thumbs",JSON.stringify(thumbs));persistRuns();msg("Backup restored.");render()}catch(e){msg("That file isn't a Floyo studio backup.")}};inp.click()}
+async function loadLoras(){try{const r=await api("GET","/files",{q:[["path","/models/loras"],["limit","100"]]});(r.items||[]).filter(i=>i.object==="file").forEach(i=>!loraNames.includes(i.name)&&loraNames.push(i.name));saveModels()}catch(e){}}
+
+// ---------- sheets ----------
+function sheet(title,items,custom){const el=$("sheet");el.hidden=false;
+ el.innerHTML=`<div class="sheetBg"><div class="sheet" role="dialog" aria-label="${esc(title)}"><h3>${esc(title)}</h3>${custom?`<div class="custom"><input id="shIn" placeholder="${esc(custom.ph)}"><button type="button" id="shOk">Use</button></div><hr>`:""}
+ ${items.map((it,i)=>it.sep?"<hr>":`<button type="button" class="it ${it.danger?"danger":""}" data-i="${i}">${esc(it.label)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`).join("")}<hr><button type="button" class="it" data-close="1">Cancel</button></div></div>`;
+ el.onclick=ev=>{const t=ev.target;if(t.classList.contains("sheetBg")||t.closest("[data-close]")){el.hidden=true;return}
+  const it=t.closest("[data-i]");if(it){el.hidden=true;items[+it.dataset.i].act()}
+  if(t.closest("#shOk")){const v=$("shIn").value.trim();if(v){el.hidden=true;custom.act(v)}}}}
+function pickLora(i){sheet(i<0?"Add LoRA":"Swap LoRA",loraNames.map(n=>({label:short(n),sub:n,act:()=>setLora(i,n)})),{ph:"Or type a LoRA file name",act:n=>setLora(i,n)})}
+function setLora(i,n){if(i<0)S.loras.push({n,m:0.7,c:0.7,scope:"all"});else S.loras[i].n=n;if(!loraNames.includes(n))loraNames.push(n);render();snap()}
+function pickCkpt(){sheet("Swap checkpoint",ckptNames.map(n=>({label:short(n),sub:n,act:()=>{S.ckpt=n;render();snap()}})),{ph:"Or type a checkpoint name",act:n=>{S.ckpt=n;if(!ckptNames.includes(n))ckptNames.push(n);saveModels();render();snap()}})}
+async function openPicker(target){sheet("Loading your files…",[]);
+ try{const items=[];for(const p of ["/outputs","/inputs"]){const r=await api("GET","/files",{q:[["path",p],["limit","50"]]});(r.items||[]).filter(i=>i.object==="file"&&/^image\//.test(i.type||"")).forEach(i=>items.push(i))}
+  items.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  sheet(target==="pose"?"Pose reference":"Input image",items.slice(0,60).map(it=>({label:it.name,sub:new Date(it.created_at).toLocaleString(),act:()=>{
+   if(target==="pose")S.pose.img=it.input_path;else{const known=findSize(it.input_path);S.img={path:it.input_path,name:it.name,w:known?.w??S.img.w,h:known?.h??S.img.h};if(!known)msg("Check the input size under Advanced settings.")}
+   render();snap()}})))}catch(e){$("sheet").hidden=true;msg(e.status===-1?blockedMsg:"Could not list your files: "+e.message)}}
+function findSize(path){for(const j of [...jobs,...hist])if((j.outputs||[]).some(o=>o.path===path))return {w:j.w,h:j.h};return null}
+
+// ---------- builders ----------
+const rnd=()=>Math.floor(Math.random()*2**48);
+const r8=v=>Math.max(8,Math.round(v/8)*8);
+const upOf=n=>/(^|[^0-9])4x|x4/i.test(n)?4:2;
+const enc=(A,id,text,clip)=>{A[id]={class_type:"CLIPTextEncode",inputs:{text,clip}};return [id,0]};
+const ks=(A,id,model,pos,neg,lat,steps,den,seed)=>{A[id]={class_type:"KSampler",inputs:{seed,steps:+steps,cfg:+S.cfg,sampler_name:S.sampler,scheduler:S.scheduler,denoise:+den,model,positive:pos,negative:neg,latent_image:lat}};return [id,0]};
+function base(A,list){A["1"]={class_type:"CheckpointLoaderSimple",inputs:{ckpt_name:S.ckpt}};let clip=["1",1],model=["1",0];
+ if(S.clipSkip){A["17"]={class_type:"CLIPSetLastLayer",inputs:{clip,stop_at_clip_layer:-2}};clip=["17",0]}
+ list.forEach((l,i)=>{const id=String(100+i);A[id]={class_type:"LoraLoader",inputs:{lora_name:l.n,strength_model:+l.m,strength_clip:+(l.split?l.c:l.m),model,clip}};model=[id,0];clip=[id,1]});return {model,clip}}
+const allL=()=>S.loras.filter(l=>l.n&&l.scope!=="char"),charL=()=>S.loras.filter(l=>l.n&&l.scope==="char");
+function conds(A){const Z=S.zones.filter(z=>String(z.p||"").trim());
+ if(!S.regional){const b=base(A,[...allL(),...charL()]);return {model:b.model,pos:enc(A,"5",[S.glob,...Z.map(z=>z.p)].join(",\n"),b.clip),neg:enc(A,"6",S.neg,b.clip)}}
+ const b=base(A,allL());let pos=enc(A,"5",S.glob,b.clip),hc=null;
+ if(Z.some(z=>z.char)){let prev=null;charL().forEach((l,i)=>{const id=String(200+i);A[id]={class_type:"CreateHookLora",inputs:{lora_name:l.n,strength_model:+l.m,strength_clip:+(l.split?l.c:l.m),...(prev?{prev_hooks:prev}:{})}};prev=[id,0]});
+  if(prev){A["21"]={class_type:"SetClipHooks",inputs:{clip:b.clip,hooks:prev,apply_to_conds:true,schedule_clip:false}};hc=["21",0]}}
+ Z.forEach((z,i)=>{const id=300+i*3,c=enc(A,String(id),z.p,z.char&&hc?hc:b.clip);
+  A[String(id+1)]={class_type:"ConditioningSetAreaPercentage",inputs:{conditioning:c,x:+z.x,y:+z.y,width:+z.w,height:+z.h,strength:+z.str||1}};
+  A[String(id+2)]={class_type:"ConditioningCombine",inputs:{conditioning_1:pos,conditioning_2:[String(id+1),0]}};pos=[String(id+2),0]});
+ return {model:b.model,pos,neg:enc(A,"6",S.neg,b.clip)}}
+const need=()=>{if(!S.img.path)throw new Error("Pick an input image first.")};
+const B={
+ txt(seed){const A={},c=conds(A);let pos=c.pos,neg=c.neg,p=S.pose;
+  if(p.on){A["11"]={class_type:"LoadImage",inputs:{image:p.img}};A["12"]={class_type:"OpenposePreprocessor",inputs:{image:["11",0],detect_hand:"enable",detect_body:"enable",detect_face:"disable",resolution:1024,scale_stick_for_xinsr_cn:"disable"}};
+   A["13"]={class_type:"ControlNetLoader",inputs:{control_net_name:p.cn}};A["14"]={class_type:"ControlNetApplyAdvanced",inputs:{positive:pos,negative:neg,control_net:["13",0],image:["12",0],strength:+p.str,start_percent:0,end_percent:+p.end}};pos=["14",0];neg=["14",1]}
+  A["7"]={class_type:"EmptyLatentImage",inputs:{width:+S.w,height:+S.h,batch_size:+S.qty}};
+  const l=ks(A,"8",c.model,pos,neg,["7",0],S.steps,1,seed);A["9"]={class_type:"VAEDecode",inputs:{samples:l,vae:["1",2]}};A["10"]={class_type:"SaveImage",inputs:{images:["9",0],filename_prefix:"studio_txt"}};return {A,w:+S.w,h:+S.h}},
+ hires(seed){need();const A={},c=conds(A),h=S.hires;
+  A["40"]={class_type:"LoadImage",inputs:{image:S.img.path}};A["45"]={class_type:"UpscaleModelLoader",inputs:{model_name:h.up}};
+  A["60"]={class_type:"ImageUpscaleWithModel",inputs:{upscale_model:["45",0],image:["40",0]}};A["61"]={class_type:"ImageScaleBy",inputs:{image:["60",0],upscale_method:"lanczos",scale_by:+h.scale/upOf(h.up)}};
+  A["41"]={class_type:"VAEEncode",inputs:{pixels:["61",0],vae:["1",2]}};const l=ks(A,"43",c.model,c.pos,c.neg,["41",0],h.steps,h.denoise,seed);
+  A["44"]={class_type:"VAEDecode",inputs:{samples:l,vae:["1",2]}};A["55"]={class_type:"SaveImage",inputs:{images:["44",0],filename_prefix:"studio_hires"}};return {A,w:Math.round(S.img.w*h.scale),h:Math.round(S.img.h*h.scale)}},
+ up(seed){need();const A={},t=S.up,b=base(A,t.loras?S.loras.filter(l=>l.n):[]);
+  A["40"]={class_type:"LoadImage",inputs:{image:S.img.path}};A["45"]={class_type:"UpscaleModelLoader",inputs:{model_name:t.up}};
+  const p=enc(A,"46",t.pos,b.clip),n=enc(A,"47",t.neg,b.clip);
+  A["48"]={class_type:"UltimateSDUpscale",inputs:{upscale_by:+t.by,seed,steps:+t.steps,cfg:+S.cfg,sampler_name:S.sampler,scheduler:S.scheduler,denoise:+t.denoise,mode_type:"Linear",tile_width:+t.tw,tile_height:+t.th,mask_blur:+t.blur,tile_padding:+t.pad,seam_fix_mode:t.seam,seam_fix_denoise:+t.denoise,seam_fix_width:64,seam_fix_mask_blur:16,seam_fix_padding:32,force_uniform_tiles:true,tiled_decode:false,batch_size:1,image:["40",0],model:b.model,positive:p,negative:n,vae:["1",2],upscale_model:["45",0]}};
+  A["59"]={class_type:"SaveImage",inputs:{images:["48",0],filename_prefix:"studio_up"}};return {A,w:Math.round(S.img.w*t.by),h:Math.round(S.img.h*t.by)}},
+ face(seed){need();const A={},f=S.face,ch=charL();if(!ch.length)throw new Error("Mark a LoRA as Character for the face.");
+  const b=base(A,ch.map(l=>({...l,m:+f.str,c:+f.str,split:false})));
+  A["40"]={class_type:"LoadImage",inputs:{image:S.img.path}};const x=r8(S.img.w*f.fromX),w=+S.img.w-x;
+  A["56"]={class_type:"ImageCrop",inputs:{image:["40",0],width:w,height:+S.img.h,x,y:0}};
+  const p=enc(A,"50",f.pos,b.clip),n=enc(A,"51",f.neg,b.clip);
+  A["52"]={class_type:"UltralyticsDetectorProvider",inputs:{model_name:f.det}};A["53"]={class_type:"SAMLoader",inputs:{model_name:"sam_vit_b_01ec64.pth",device_mode:"AUTO"}};
+  A["54"]={class_type:"FaceDetailer",inputs:{guide_size:1024,guide_size_for:true,max_size:1024,seed,steps:+f.steps,cfg:+S.cfg,sampler_name:S.sampler,scheduler:S.scheduler,denoise:+f.denoise,feather:5,noise_mask:true,force_inpaint:true,bbox_threshold:0.5,bbox_dilation:10,bbox_crop_factor:3,sam_detection_hint:"center-1",sam_dilation:0,sam_threshold:0.93,sam_bbox_expansion:0,sam_mask_hint_threshold:0.7,sam_mask_hint_use_negative:"False",drop_size:+f.drop,wildcard:"",cycle:1,inpaint_model:false,noise_mask_feather:20,tiled_encode:false,tiled_decode:false,image:["56",0],model:b.model,clip:b.clip,vae:["1",2],positive:p,negative:n,bbox_detector:["52",0],sam_model_opt:["53",0]}};
+  let src=["54",0];if(f.match){A["57"]={class_type:"ColorMatch",inputs:{image_ref:["56",0],image_target:src,method:"mkl",strength:1}};src=["57",0]}
+  A["58"]={class_type:"ImageCompositeMasked",inputs:{destination:["40",0],source:src,x,y:0,resize_source:false}};A["59"]={class_type:"SaveImage",inputs:{images:["58",0],filename_prefix:"studio_face"}};return {A,w:+S.img.w,h:+S.img.h}},
+ area(seed){need();const A={},a=S.area,b=base(A,a.loras?S.loras.filter(l=>l.n):[]);
+  const W=+a.w,H=+a.h,k=Math.sqrt(1.3e6/(W*H)),sw=r8(W*k),sh=r8(H*k);
+  A["40"]={class_type:"LoadImage",inputs:{image:S.img.path}};A["60"]={class_type:"ImageCrop",inputs:{image:["40",0],width:W,height:H,x:+a.x,y:+a.y}};
+  A["61"]={class_type:"ImageScale",inputs:{image:["60",0],upscale_method:"lanczos",width:sw,height:sh,crop:"disabled"}};A["62"]={class_type:"VAEEncode",inputs:{pixels:["61",0],vae:["1",2]}};
+  const p=enc(A,"44",a.pos,b.clip),n=enc(A,"45",a.neg,b.clip),l=ks(A,"63",b.model,p,n,["62",0],a.steps,a.denoise,seed);
+  A["64"]={class_type:"VAEDecode",inputs:{samples:l,vae:["1",2]}};A["65"]={class_type:"ImageScale",inputs:{image:["64",0],upscale_method:"lanczos",width:W,height:H,crop:"disabled"}};
+  let src=["65",0];if(a.match){A["66"]={class_type:"ColorMatch",inputs:{image_ref:["60",0],image_target:src,method:"mkl",strength:1}};src=["66",0]}
+  const fe=+a.feather,ed=v=>v?fe:0;A["67"]={class_type:"SolidMask",inputs:{value:1,width:W,height:H}};
+  A["68"]={class_type:"FeatherMask",inputs:{mask:["67",0],left:ed(+a.x>0),top:ed(+a.y>0),right:ed(+a.x+W<+S.img.w),bottom:ed(+a.y+H<+S.img.h)}};
+  A["69"]={class_type:"ImageCompositeMasked",inputs:{destination:["40",0],source:src,x:+a.x,y:+a.y,resize_source:false,mask:["68",0]}};A["99"]={class_type:"SaveImage",inputs:{images:["69",0],filename_prefix:"studio_area"}};return {A,w:+S.img.w,h:+S.img.h}}};
+
+// ---------- Floyo REST API ----------
+const API="https://api.floyo.ai",LINK_S=82800;
+let KEY=localStorage.getItem("floyo_key")||"",expandStyle=localStorage.getItem("floyo_expand")||"arr";
+class ApiErr extends Error{constructor(m,st){super(m);this.status=st}}
+async function api(method,path,{q,body,form}={}){if(!KEY)throw new ApiErr("Add your Floyo API key in ⚙ settings.",0);
+ const u=new URL(API+path);if(q)for(const [k,v] of q)u.searchParams.append(k,v);
+ const h={Authorization:"Bearer "+KEY,Accept:"application/json"};let b;
+ if(body){h["Content-Type"]="application/json";b=JSON.stringify(body)}
+ if(form){h["Content-Type"]="application/x-www-form-urlencoded";b=new URLSearchParams(form).toString()}
+ let r;try{r=await fetch(u,{method,headers:h,body:b})}catch(e){throw new ApiErr("BLOCKED",-1)}
+ const t=await r.text();let j={};try{j=JSON.parse(t)}catch(e){}
+ if(!r.ok){const er=j.error;throw new ApiErr((typeof er==="object"?(er.message||er.code):er)||j.message||("HTTP "+r.status),r.status)}return j}
+const expQ=()=>expandStyle==="arr"?[["expand[]","outputs.presigned_url"]]:[["expand","outputs.presigned_url"]];
+async function getRun(id){let r=await api("GET","/runs/"+id,{q:[...expQ(),["presigned_url_expires_in",LINK_S]]});
+ if((r.outputs||[]).length&&!r.outputs.some(o=>o.presigned_url)){expandStyle=expandStyle==="arr"?"plain":"arr";localStorage.setItem("floyo_expand",expandStyle);r=await api("GET","/runs/"+id,{q:[...expQ(),["presigned_url_expires_in",LINK_S]]})}return r}
+async function startRun(name,workflow){try{return await api("POST","/runs",{body:{name,workflow}})}
+ catch(e){if(e.status===400||e.status===415||e.status===422)return await api("POST","/runs",{form:{name,workflow:JSON.stringify(workflow)}});throw e}}
+const blockedMsg="Floyo blocked the request from this page (browser security, CORS). The web version can't work, so we'll need the Android app version.";
+async function refreshBalance(){try{const b=await api("GET","/team/balance");$("bal").innerHTML=I(IC.clock,18)+" "+esc(fmt(b.available_flotime_ms));return b}catch(e){$("bal").innerHTML=I(IC.clock,18)+" ?";if(e.status===-1)msg(blockedMsg);else if(!KEY)msg(e.message);else msg("FloTime: "+e.message);throw e}}
+const outs=r=>(r.outputs||[]).map(o=>({id:o.id,n:o.file_name,path:o.input_path||(o.full_path?"#"+o.full_path:""),url:o.presigned_url,t:Date.now(),temp:/#temp\//.test(o.input_path||"")||/^temp\//.test(o.full_path||"")}));
+async function generate(){const wf=S.wf;const seed=S.seedMode==="random"?rnd():+S.seed;if(S.seedMode==="random")S.seed=seed;
+ let built;try{built=B[wf](seed)}catch(e){msg(e.message);return}
+ const name=`Studio ${WF[wf][0]} ${new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})}`;
+ const job={id:null,name,wf,seed,w:built.w,h:built.h,qty:wf==="txt"?S.qty:1,status:"sending",outputs:[],at:Date.now(),state:JSON.stringify(S)};
+ jobs.unshift(job);$("go").disabled=true;msg("Sending to Floyo…");render();
+ try{const r=await startRun(name,built.A);job.id=r.id}
+ catch(e){if(e.status>=500||e.status===-1){try{const l=await api("GET","/runs",{q:[["search",name],["limit","5"]]});const f=(l.runs||[]).find(x=>x.name===name);if(f)job.id=f.id}catch(_){}}
+  if(!job.id){job.status="failed";job.error=e.status===-1?blockedMsg:String(e.message).slice(0,300)}}
+ $("go").disabled=false;
+ if(job.id){job.status="queued";msg("Queued. Follow it in Queue.");saveRun(job);poll(job)}else msg(job.error||"Could not start the run.");
+ render()}
+async function poll(job){for(let i=0;i<300;i++){await new Promise(r=>setTimeout(r,5000));
+ try{const r=await getRun(job.id);job.status=r.status==="done"?"complete":(r.status||"running");job.flotime=r.flotime_ms;
+  if(["complete","failed","canceled"].includes(job.status)){job.outputs=outs(r);if(r.error)job.error=String(r.error.message||r.error.code||r.error).slice(0,300);refreshBalance().catch(()=>{});saveRun(job);msg(job.status==="complete"?"Done.":"Run "+job.status+".");if(job.status==="complete"){S.view="queue"}render();return}
+  render()}catch(e){}}}
+async function cancelRun(j){try{await api("POST","/runs/"+j.id+"/cancel");j.status="canceled";saveRun(j);render()}catch(e){msg("Cancel: "+e.message)}}
+async function relink(j){try{const r=await getRun(j.id);j.outputs=outs(r);saveRun(j);drawQueue()}catch(e){msg("Could not get links: "+e.message)}}
+const relinking=new Set();
+// ---------- queue ----------
+function drawQueue(){const all=[...jobs,...hist.filter(h=>!jobs.some(j=>j.id===h.id))];$("qempty").hidden=!!all.length;
+ $("qlist").innerHTML=all.slice(0,40).map((j,ji)=>{let st={};try{st=JSON.parse(j.state||"{}")}catch(e){}
+  const pr=j.wf==="txt"||j.wf==="hires"?zoneText(st):(st[j.wf]?.pos||"");
+  const res=[st.ckpt,...((j.wf==="up"&&!st.up?.loras)||(j.wf==="area"&&!st.area?.loras)?[]:(st.loras||[]).filter(l=>j.wf!=="face"||l.scope==="char").map(l=>l.n))].filter(Boolean);
+  const vis=(j.outputs||[]).filter(o=>!o.temp);const fresh=o=>o.url&&/^https:\/\//.test(o.url)&&Date.now()-o.t<(LINK_S-600)*1000;
+  if(j.id&&vis.length&&!vis.every(fresh)&&!relinking.has(j.id)){relinking.add(j.id);relink(j)}
+  const n=vis.length||(j.status==="complete"?0:j.qty||1),live=["queued","running","sending"].includes(j.status);
+  return `<article class="gcard"><header class="gh">
+    <div class="gh1"><span class="cnt">${I(IC.photo,18)} ${esc(vis.length||j.qty||1)}</span><span class="when">${esc(new Date(j.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</span>
+     <span class="acts"><button type="button" class="ib" data-remix="${ji}" aria-label="Remix">${I(IC.shuffle)}</button>${live&&j.id?`<button type="button" class="ib" data-cancel="${ji}" aria-label="Cancel run">${I(IC.x)}</button>`:`<button type="button" class="ib red" data-del="${ji}" aria-label="Remove">${I(IC.trash)}</button>`}</span></div>
+    <div class="gh2"><span class="ft">${I(IC.clock,16)} ${j.flotime?esc(fmt(j.flotime)):live?esc(j.status):"–"}</span><span class="wfb">${esc((WF[j.wf]||["?"])[0].toUpperCase())}</span>${j.status==="failed"||j.status==="canceled"?`<span class="stb">${esc(j.status)}</span>`:""}</div></header>
+   ${pr?`<p class="prompt cut" id="pr${ji}">${esc(pr)}</p><button type="button" class="link more2" data-more="${ji}">Show more</button>`:""}
+   <div class="rchips">${res.map(r=>`<span class="rc"><span>${esc(short(r))}</span><button type="button" data-addres="${esc(r)}" aria-label="Use ${esc(short(r))}">${I(IC.plus,18)}</button></span>`).join("")}${j.seed?`<span class="rc"><span>Seed ${esc(j.seed)}</span></span>`:""}</div>
+   ${j.error?`<p class="err">${esc(j.error)}</p>`:""}
+   <div class="tiles">${Array.from({length:n},(_,k)=>{const o=vis[k],m=o?meta(o):{};
+    const img=o&&fresh(o)?`<img src="${esc(o.url)}" alt="Image ${k+1}" loading="lazy" data-lb="${ji}:${k}">`:`<span class="ph">${o?"Loading…":j.status==="failed"?"Failed":live?`<span class="spin"></span>`:""}</span>`;
+    return `<div class="tile"><div class="tim" style="aspect-ratio:${esc(j.w)}/${esc(j.h)}">${img}${o?`<button type="button" class="dots" data-menu="${ji}:${k}" aria-label="Image menu">${I(IC.dots)}</button>`:""}</div>
+     ${o?`<div class="tbar"><button type="button" data-qr="${ji}:${k}:fav" aria-pressed="${!!m.fav}" aria-label="Favorite" class="${m.fav?"on-red":""}">${I(IC.heart)}</button><button type="button" data-qr="${ji}:${k}:1" aria-pressed="${m.like===1}" aria-label="Like" class="${m.like===1?"on":""}">${I(IC.up)}</button><button type="button" data-qr="${ji}:${k}:-1" aria-pressed="${m.like===-1}" aria-label="Dislike" class="${m.like===-1?"on":""}">${I(IC.down)}</button></div>`:""}</div>`}).join("")}</div></article>`}).join("");
+ $("qlist")._all=all}
+$("qlist").addEventListener("click",e=>{const all=$("qlist")._all||[];const im=e.target.closest("img[data-lb]");if(im){const [ji,k]=im.dataset.lb.split(":").map(Number);lightbox(all[ji],k);return}
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.cancel){cancelRun(all[+d.cancel]);return}
+ if(d.qr){const [ji,k,r]=d.qr.split(":");const o=(all[+ji].outputs||[]).filter(x=>!x.temp)[+k],m=meta(o);if(r==="fav")setMeta([o],{fav:!m.fav});else setMeta([o],{like:m.like===+r?0:+r});drawQueue();return}
+ if(d.remix){const j=all[+d.remix];let st;try{st=JSON.parse(j.state)}catch(e){}if(!st){msg("No saved settings for this run.");return}S=loadState(st);S.seedMode="random";S.view="create";render();snap();scrollTo({top:0});msg("Remixed with a new seed.");return}
+ if(d.del){const j=all[+d.del];jobs=jobs.filter(x=>x!==j);hist=hist.filter(x=>x!==j&&x.id!==j.id);persistRuns();drawQueue();return}
+ if(d.addres){const n=d.addres;if(/\.(safetensors|ckpt)$/.test(n)&&!/lora|loras/i.test(n)&&ckptNames.includes(n))S.ckpt=n;else if(!S.loras.some(l=>l.n===n))S.loras.push({n,m:0.7,c:0.7,scope:"all"});S.view="create";render();snap();msg("Added "+short(n)+".");return}
+ if(b.dataset.more){const p=$("pr"+b.dataset.more);p.classList.toggle("cut");b.textContent=p.classList.contains("cut")?"Show more":"Show less"}
+ else if(b.dataset.relink)relink(all[+b.dataset.relink]);
+ else if(b.dataset.menu){const [ji,k]=b.dataset.menu.split(":").map(Number);const j=all[ji],o=(j.outputs||[]).filter(x=>!x.temp)[k];imgMenu(j,o)}});
+function lightbox(j,k){const vis=(j.outputs||[]).filter(o=>!o.temp);lbItems(vis.map(o=>({j,o})),k)}
+function lbItems(items,k){const el=$("lb");
+ const draw=()=>{const {j,o}=items[k],m=meta(o);el.hidden=false;
+  el.innerHTML=`<div class="lb">${o.url?`<img src="${esc(o.url)}" alt="${esc(o.n)}">`:`<div style="flex:1;display:grid;place-items:center;color:#aaa">Loading image…</div>`}
+  <div class="meta2"><div class="lbinfo">${esc(WF[j.wf]?.[0]||"")}${j.flotime?` · ${I(IC.clock,14)} ${esc(fmt(j.flotime))} FloTime for this run`:""}</div><div class="rate"><button type="button" data-r="fav" aria-pressed="${!!m.fav}" aria-label="Favorite">${m.fav?"❤️":"🤍"}</button><button type="button" data-r="1" aria-pressed="${m.like===1}" aria-label="Like">👍</button><button type="button" data-r="-1" aria-pressed="${m.like===-1}" aria-label="Dislike">👎</button></div>
+  <div class="tg">${(m.tags||[]).map((t,i)=>`<span>#${esc(t)}</span>`).join("")}<button type="button" data-tags="1">✎ Tags</button><button type="button" data-fold="1">📁 ${esc(m.folder||"Unsorted")}</button></div></div>
+  <div class="ctl">${items.length>1?`<button type="button" data-d="-1" aria-label="Previous">‹</button>`:""}${o.url?`<button type="button" data-save="1">⬇ Save</button>`:""}<button type="button" data-m="1" aria-label="More">⋮</button><button type="button" data-x="1">Close</button>${items.length>1?`<button type="button" data-d="1" aria-label="Next">›</button>`:""}</div></div>`;
+  if(!o.url&&j.id)ensureLinks(j).then(()=>{if(!el.hidden&&items[k].o===o){items[k].o=(j.outputs||[]).find(x=>okey(x)===okey(o))||o;draw()}})};
+ el.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const {j,o}=items[k];
+  if(b.dataset.x){el.hidden=true;render()}
+  else if(b.dataset.d){k=(k+Number(b.dataset.d)+items.length)%items.length;draw()}
+  else if(b.dataset.m){el.hidden=true;imgMenu(j,o)}
+  else if(b.dataset.r){const m=meta(o);if(b.dataset.r==="fav")m.fav=!m.fav;else{const v=+b.dataset.r;m.like=m.like===v?0:v}setMeta([o],m);draw()}
+  else if(b.dataset.save)saveToPhone([{j,o}])
+  else if(b.dataset.tags)editTags([o],draw)
+  else if(b.dataset.fold)pickFolder([o],draw)};
+ let x0=null;el.ontouchstart=ev=>{x0=ev.touches[0].clientX};el.ontouchend=ev=>{if(x0==null||items.length<2)return;const dx=ev.changedTouches[0].clientX-x0;if(Math.abs(dx)>60&&!ev.target.closest(".meta2,.ctl")){k=(k+(dx<0?1:-1)+items.length)%items.length;draw()}x0=null};draw()}
+
+// ---------- history: tags, ratings, folders (stored on this phone) ----------
+const okey=o=>o.id||o.path||o.n;
+let META={},FOLDERS=[];try{META=JSON.parse(localStorage.getItem("meta")||"{}");FOLDERS=JSON.parse(localStorage.getItem("folders")||"[]")}catch(e){}
+const meta=o=>META[okey(o)]||{};
+function setMeta(list,patch){list.forEach(o=>{META[okey(o)]={...meta(o),...patch}});localStorage.setItem("meta",JSON.stringify(META))}
+const saveFolders=()=>localStorage.setItem("folders",JSON.stringify(FOLDERS));
+let H={q:"",rate:"all",folder:"*",sel:null};
+function allImages(){const seen=new Set(),out=[];[...jobs,...hist].forEach(j=>(j.outputs||[]).filter(o=>!o.temp).forEach(o=>{const k=okey(o);if(seen.has(k))return;seen.add(k);out.push({j,o})}));
+ return out.sort((a,b)=>(b.j.at||0)-(a.j.at||0))}
+function filtered(){const q=H.q.trim().toLowerCase().replace(/^#/,"");return allImages().filter(({j,o})=>{const m=meta(o);
+ if(H.rate==="fav"&&!m.fav)return false;if(H.rate==="like"&&m.like!==1)return false;if(H.rate==="dislike"&&m.like!==-1)return false;if(H.folder===""&&m.folder)return false;if(H.folder&&H.folder!=="*"&&m.folder!==H.folder)return false;
+ if(!q)return true;let st={};try{st=JSON.parse(j.state||"{}")}catch(e){}
+ return [(m.tags||[]).join(" "),o.n,j.name,zoneText(st),st[j.wf]?.pos].join(" ").toLowerCase().includes(q)})}
+const inflight=new Map();
+function ensureLinks(j){if(!j.id)return Promise.resolve();const fresh=(j.outputs||[]).filter(o=>!o.temp).every(o=>o.url&&Date.now()-o.t<(LINK_S-600)*1000);if(fresh)return Promise.resolve();
+ if(!inflight.has(j.id))inflight.set(j.id,getRun(j.id).then(r=>{const nu=outs(r);j.outputs=nu;persistRuns()}).catch(()=>{}).finally(()=>setTimeout(()=>inflight.delete(j.id),30000)));return inflight.get(j.id)}
+let histTimer=null;
+function drawHist(){const counts={all:0,fav:0,like:0,dislike:0};allImages().forEach(({o})=>{const m=meta(o);counts.all++;if(m.fav)counts.fav++;if(m.like===1)counts.like++;if(m.like===-1)counts.dislike++});
+ $("hrate").innerHTML=[["all","All"],["fav","❤️ Favorites"],["like","👍 Liked"],["dislike","👎 Disliked"]].map(([k,l])=>`<button type="button" data-hrate="${k}" aria-pressed="${H.rate===k}">${l} ${counts[k]}</button>`).join("")+`<button type="button" data-hselect="1" aria-pressed="${!!H.sel}">${H.sel?"Done":"Select"}</button>`;
+ $("hfold").innerHTML=`<button type="button" data-hfold="*" aria-pressed="${H.folder==="*"}">All folders</button><button type="button" data-hfold="" aria-pressed="${H.folder===""}">Unsorted</button>`+FOLDERS.map(f=>`<button type="button" data-hfold="${esc(f)}" aria-pressed="${H.folder===f}">📁 ${esc(f)}</button>`).join("")+`<button type="button" data-newfold="1">+ Folder</button>`;
+ $("hsel").innerHTML=H.sel?`<div class="selbar"><b style="align-self:center;padding:0 6px">${H.sel.size} selected</b><button type="button" data-sa="all">All</button><button type="button" data-sa="move">📁 Move</button><button type="button" data-sa="tag">#️⃣ Tag</button><button type="button" data-sa="fav">❤️</button><button type="button" data-sa="like">👍</button><button type="button" data-sa="dislike">👎</button><button type="button" data-sa="clear">Clear rating</button><button type="button" data-sa="save">⬇ Save to phone</button></div>`:"";
+ const list=filtered();$("hempty").hidden=!!list.length;$("hgrid")._list=list;
+ $("hgrid").innerHTML=list.slice(0,300).map(({j,o},i)=>{const m=meta(o),fresh=o.url&&Date.now()-o.t<(LINK_S-600)*1000;if(!fresh)ensureLinks(j).then(()=>{clearTimeout(histTimer);histTimer=setTimeout(()=>S.view==="hist"&&drawHist(),400)});
+  return `<button type="button" class="hi" data-hi="${i}" aria-pressed="${H.sel?H.sel.has(okey(o)):false}" style="aspect-ratio:${esc(j.w||2)}/${esc(j.h||3)}" aria-label="${esc(o.n)}">${fresh?`<img src="${esc(o.url)}" alt="" loading="lazy">`:`<span class="ph">${esc(o.n)}</span>`}
+  <span class="bd2">${j.flotime?`<span>${I(IC.clock,12)} ${esc(fmt(j.flotime))}</span>`:""}${m.fav?"<span>❤️</span>":""}${m.like===1?"<span>👍</span>":m.like===-1?"<span>👎</span>":""}${m.folder?`<span>📁</span>`:""}${(m.tags||[]).length?`<span>#${m.tags.length}</span>`:""}</span></button>`}).join("")}
+$("hq").addEventListener("input",e=>{H.q=e.target.value;drawHist()});
+$("hist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,list=$("hgrid")._list||[];
+ if(d.hrate){H.rate=d.hrate;drawHist()}
+ else if(d.hfold!==undefined){H.folder=d.hfold;drawHist()}
+ else if(d.newfold)newFolder(()=>drawHist());
+ else if(d.hselect){H.sel=H.sel?null:new Set();drawHist()}
+ else if(d.hi){const {o}=list[+d.hi];if(H.sel){const k=okey(o);H.sel.has(k)?H.sel.delete(k):H.sel.add(k);drawHist()}else lbItems(list,+d.hi)}
+ else if(d.sa){const chosen=list.filter(({o})=>H.sel.has(okey(o))).map(x=>x.o);
+  if(d.sa==="all"){list.forEach(({o})=>H.sel.add(okey(o)));drawHist();return}
+  if(!chosen.length){msg("Select some images first.");return}
+  if(d.sa==="save"){saveToPhone(list.filter(({o})=>H.sel.has(okey(o))));return}
+  if(d.sa==="move")pickFolder(chosen,drawHist);else if(d.sa==="tag")editTags(chosen,drawHist,true);
+  else{setMeta(chosen,d.sa==="fav"?{fav:true}:d.sa==="like"?{like:1}:d.sa==="dislike"?{like:-1}:{like:0,fav:false});drawHist()}}
+ else if(b.id==="hsync")syncFromFloyo()});
+async function imgBlob(o){const tries=[];if(o.id)tries.push(()=>fetch("https://cdn.floyo.ai/"+encodeURIComponent(o.id)+"/download",{headers:{Authorization:"Bearer "+KEY}}));if(o.url)tries.push(()=>fetch(o.url));
+ for(const t of tries){try{const r=await t();if(r.ok)return await r.blob()}catch(e){}}return null}
+async function saveToPhone(items){if(!items.length)return;msg(`Preparing ${items.length} image${items.length>1?"s":""}…`);const files=[];
+ for(const {j,o} of items){await ensureLinks(j);const cur=(j.outputs||[]).find(x=>okey(x)===okey(o))||o;const bl=await imgBlob(cur);
+  const f=meta(o).folder,name=(f?f.replace(/[^\p{L}\p{N} _-]/gu,"")+"_":"")+cur.n;
+  if(bl)files.push(new File([bl],name,{type:bl.type||"image/png"}));else if(items.length===1&&cur.url){window.open(cur.url,"_blank","noopener");msg("Opened the image: long-press it and choose Download image.");return}}
+ if(!files.length){msg("Could not download those images.");return}
+ if(navigator.canShare?.({files})){try{await navigator.share({files});msg(`Saved ${files.length}. Pick Gallery or Files in the share menu.`);return}catch(e){if(e.name==="AbortError"){msg("Cancelled.");return}}}
+ for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}
+ msg(`Downloaded ${files.length} to your Downloads.`)}
+function newFolder(done){sheet("New folder",[],{ph:"Folder name, e.g. Finished",act:n=>{n=n.slice(0,40);if(!FOLDERS.includes(n)){FOLDERS.push(n);saveFolders()}done&&done(n)}})}
+function pickFolder(list,done){sheet(list.length>1?`Move ${list.length} images to`:"Move to folder",[{label:"Unsorted",act:()=>{setMeta(list,{folder:""});done()}},...FOLDERS.map(f=>({label:"📁 "+f,act:()=>{setMeta(list,{folder:f});done()}})),
+ {label:"+ New folder…",act:()=>newFolder(n=>{setMeta(list,{folder:n});done()})},...FOLDERS.length?[{sep:1},{label:"Delete a folder…",danger:1,act:()=>delFolder(done)}]:[]])}
+function delFolder(done){sheet("Delete which folder? (images go back to Unsorted)",FOLDERS.map(f=>({label:"📁 "+f,danger:1,act:()=>{FOLDERS=FOLDERS.filter(x=>x!==f);saveFolders();Object.values(META).forEach(m=>{if(m.folder===f)m.folder=""});localStorage.setItem("meta",JSON.stringify(META));if(H.folder===f)H.folder="*";done()}})))}
+function editTags(list,done,addOnly){const cur=addOnly?[]:(meta(list[0]).tags||[]);const known=[...new Set(Object.values(META).flatMap(m=>m.tags||[]))].sort();
+ sheet(addOnly?`Add tags to ${list.length} images`:"Tags (comma separated)",[...known.filter(t=>!cur.includes(t)).slice(0,30).map(t=>({label:"#"+t,sub:"tap to add",act:()=>{list.forEach(o=>setMeta([o],{tags:[...new Set([...(meta(o).tags||[]),t])]}));done()}})),
+  ...(!addOnly&&cur.length?[{sep:1},...cur.map(t=>({label:"Remove #"+t,danger:1,act:()=>{setMeta(list,{tags:cur.filter(x=>x!==t)});done()}}))]:[])],
+  {ph:addOnly?"New tags, comma separated":"e.g. vulcan, nightclub, finished",act:v=>{const add=v.split(",").map(x=>x.trim().replace(/^#/,"").toLowerCase()).filter(Boolean);list.forEach(o=>setMeta([o],{tags:[...new Set([...(addOnly?(meta(o).tags||[]):cur),...add])]}));done()}});
+ setTimeout(()=>{const i=$("shIn");if(i&&!addOnly)i.value=cur.join(", ")},0)}
+async function syncFromFloyo(){const btn=$("hsync");btn.disabled=true;btn.textContent="Loading…";let added=0,cursor=null;
+ try{for(let page=0;page<6;page++){const q=[["limit","50"],["sort","requested_at.desc"],[expandStyle==="arr"?"expand[]":"expand","outputs"]];if(cursor)q.push(["cursor",cursor]);
+   const r=await api("GET","/runs",{q});for(const run of r.runs||[]){if([...jobs,...hist].some(j=>j.id===run.id))continue;const o=outs(run).filter(x=>!x.temp);if(run.status!=="complete"||!o.length)continue;
+    hist.push({id:run.id,name:run.name,wf:/hires/i.test(run.name)?"hires":/tile|upscale/i.test(run.name)?"up":/face/i.test(run.name)?"face":/fix|bg/i.test(run.name)?"area":"txt",seed:"",w:2,h:3,qty:o.length,status:"complete",flotime:run.flotime_ms,at:Date.parse(run.requested_at)||0,state:"",outputs:o.map(x=>({...x,url:"",t:0}))});added++}
+   if(!r.has_more||!r.cursor)break;cursor=r.cursor}
+  persistRuns();msg(added?`Added ${added} older runs.`:"Nothing new on Floyo.")}catch(e){msg(e.status===-1?blockedMsg:"Load failed: "+e.message)}
+ btn.disabled=false;btn.textContent="Load older runs from Floyo";drawHist()}
+function imgMenu(j,o){const use=wf=>()=>{S.img={path:o.path,name:o.n,w:j.w,h:j.h};S.wf=wf;S.view="create";render();snap();window.scrollTo({top:0});msg("Ready: "+WF[wf][0]+" on "+o.n)};
+ const remix=keep=>()=>{let st;try{st=JSON.parse(j.state)}catch(e){msg("No saved settings for this run.");return}S=loadState(st);S.view="create";if(keep){S.seedMode="fixed";S.seed=j.seed}else S.seedMode="random";render();snap();window.scrollTo({top:0});msg(keep?"Remixed with the same seed.":"Remixed with a new seed.")};
+ sheet(o.n,[{label:"View",act:()=>lightbox(j,(j.outputs||[]).filter(x=>!x.temp).indexOf(o))},{label:"Remix",act:remix(false)},{label:"Remix (with seed)",act:remix(true)},{sep:1},
+  {label:"Image Hires Fix",act:use("hires")},{label:"Upscale",act:use("up")},{label:"Image Face Fix",act:use("face")},{label:"Fix Area",act:use("area")},{sep:1},
+  {label:"Remove from history",danger:1,act:()=>{jobs=jobs.filter(x=>x!==j&&x.id!==j.id);hist=hist.filter(x=>x.id!==j.id);persistRuns();drawQueue()}}])}
+
+// ---------- storage (on this phone) ----------
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){msg("Phone storage is full.")}}};
+const slim=j=>({id:j.id,name:j.name,wf:j.wf,seed:j.seed,w:j.w,h:j.h,qty:j.qty,status:j.status,flotime:j.flotime??null,at:j.at,state:j.state,error:j.error||"",outputs:(j.outputs||[]).map(o=>({id:o.id,n:o.n,path:o.path,url:o.url,t:o.t,temp:!!o.temp}))});
+function persistRuns(){const m=new Map();[...jobs,...hist].forEach(j=>{if(j.id&&!m.has(j.id))m.set(j.id,slim(j))});LS.set("runs",[...m.values()].sort((a,b)=>b.at-a.at).slice(0,400))}
+function saveRun(){persistRuns()}
+function loadHist(){hist=LS.get("runs",[]);hist.filter(j=>["queued","running"].includes(j.status)).forEach(j=>{jobs.push(j);poll(j)});hist=hist.filter(j=>!jobs.includes(j))}
+function saveModels(){LS.set("models",{ckpts:ckptNames,loras:loraNames})}
+function loadModels(){const d=LS.get("models",{});(d.ckpts||[]).forEach(n=>!ckptNames.includes(n)&&ckptNames.push(n));(d.loras||[]).forEach(n=>!loraNames.includes(n)&&loraNames.push(n))}
+$("go").addEventListener("click",()=>generate().catch(e=>{msg(String(e.message||e));$("go").disabled=false}));
+
+// ---------- start ----------
+try{const st=JSON.parse(localStorage.getItem("state")||"null");if(st)S=loadState(st)}catch(e){}
+loadModels();loadHist();render();
+if(!KEY){$("bal").innerHTML=I(IC.clock,18)+" –";msg("Tap ⚙ and add your Floyo API key to start.")}else{refreshBalance().catch(()=>{});loadLoras()}
+}
+</script>
+</body>
+</html>
