@@ -497,7 +497,8 @@ async function getRun(id){let r=await api("GET","/runs/"+id,{q:[...expQ(),["pres
  if((r.outputs||[]).length&&!r.outputs.some(o=>o.presigned_url)){expandStyle=expandStyle==="arr"?"plain":"arr";localStorage.setItem("floyo_expand",expandStyle);r=await api("GET","/runs/"+id,{q:[...expQ(),["presigned_url_expires_in",LINK_S]]})}return r}
 async function startRun(name,workflow){try{return await api("POST","/runs",{body:{name,workflow}})}
  catch(e){if(e.status===400||e.status===415||e.status===422)return await api("POST","/runs",{form:{name,workflow:JSON.stringify(workflow)}});throw e}}
-const blockedMsg="Floyo blocked the request from this page (browser security, CORS). The web version can't work, so we'll need the Android app version.";
+const NATIVE=!!window.Capacitor?.isNativePlatform?.();
+const blockedMsg=NATIVE?"Could not reach Floyo. Check your internet connection.":"Floyo doesn't allow web pages to connect. Install the Android app: github.com/AspectofHope/floyo-studio/releases";
 async function refreshBalance(){try{const b=await api("GET","/team/balance");$("bal").innerHTML=I(IC.clock,18)+" "+esc(fmt(b.available_flotime_ms));return b}catch(e){$("bal").innerHTML=I(IC.clock,18)+" ?";if(e.status===-1)msg(blockedMsg);else if(!KEY)msg(e.message);else msg("FloTime: "+e.message);throw e}}
 const outs=r=>(r.outputs||[]).map(o=>({id:o.id,n:o.file_name,path:o.input_path||(o.full_path?"#"+o.full_path:""),url:o.presigned_url,t:Date.now(),temp:/#temp\//.test(o.input_path||"")||/^temp\//.test(o.full_path||"")}));
 async function generate(){const wf=S.wf;const seed=S.seedMode==="random"?rnd():+S.seed;if(S.seedMode==="random")S.seed=seed;
@@ -606,11 +607,18 @@ $("hist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  else if(b.id==="hsync")syncFromFloyo()});
 async function imgBlob(o){const tries=[];if(o.id)tries.push(()=>fetch("https://cdn.floyo.ai/"+encodeURIComponent(o.id)+"/download",{headers:{Authorization:"Bearer "+KEY}}));if(o.url)tries.push(()=>fetch(o.url));
  for(const t of tries){try{const r=await t();if(r.ok)return await r.blob()}catch(e){}}return null}
-async function saveToPhone(items){if(!items.length)return;msg(`Preparing ${items.length} image${items.length>1?"s":""}…`);const files=[];
+const b64=bl=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(bl)});
+async function saveNative(files,folders){const FS=window.Capacitor?.Plugins?.Filesystem;if(!FS)throw new Error("no filesystem");try{await FS.requestPermissions()}catch(e){}
+ let where="";for(let i=0;i<files.length;i++){const f=files[i],sub=folders[i]?"/"+folders[i]:"",data=await b64(f);
+  try{await FS.writeFile({path:`Pictures/Floyo Studio${sub}/${f.name}`,data,directory:"EXTERNAL_STORAGE",recursive:true});where="Pictures › Floyo Studio"}
+  catch(e){await FS.writeFile({path:`Floyo Studio${sub}/${f.name}`,data,directory:"DOCUMENTS",recursive:true});where="Documents › Floyo Studio"}}
+ return where}
+async function saveToPhone(items){if(!items.length)return;msg(`Preparing ${items.length} image${items.length>1?"s":""}…`);const files=[],fold=[];
  for(const {j,o} of items){await ensureLinks(j);const cur=(j.outputs||[]).find(x=>okey(x)===okey(o))||o;const bl=await imgBlob(cur);
-  const f=meta(o).folder,name=(f?f.replace(/[^\p{L}\p{N} _-]/gu,"")+"_":"")+cur.n;
-  if(bl)files.push(new File([bl],name,{type:bl.type||"image/png"}));else if(items.length===1&&cur.url){window.open(cur.url,"_blank","noopener");msg("Opened the image: long-press it and choose Download image.");return}}
+  const f=meta(o).folder,clean=f?f.replace(/[^\p{L}\p{N} _-]/gu,"").trim():"",name=(NATIVE||!clean?"":clean+"_")+cur.n;
+  if(bl){files.push(new File([bl],name,{type:bl.type||"image/png"}));fold.push(clean)}else if(items.length===1&&cur.url){window.open(cur.url,"_blank","noopener");msg("Opened the image: long-press it and choose Download image.");return}}
  if(!files.length){msg("Could not download those images.");return}
+ if(NATIVE){try{const w=await saveNative(files,fold);msg(`Saved ${files.length} to ${w}${fold.some(Boolean)?" (in your folders)":""}.`)}catch(e){msg("Saving failed: "+String(e?.message||e).slice(0,120))}return}
  if(navigator.canShare?.({files})){try{await navigator.share({files});msg(`Saved ${files.length}. Pick Gallery or Files in the share menu.`);return}catch(e){if(e.name==="AbortError"){msg("Cancelled.");return}}}
  for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}
  msg(`Downloaded ${files.length} to your Downloads.`)}
