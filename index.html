@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Floyo studio</title>
-<meta name="theme-color" content="#1a1b1e"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1b1e"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -652,5 +652,6 @@ loadModels();loadHist();render();
 if(!KEY){$("bal").innerHTML=I(IC.clock,18)+" –";msg("Tap ⚙ and add your Floyo API key to start.")}else{refreshBalance().catch(()=>{});loadLoras()}
 }
 </script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>
