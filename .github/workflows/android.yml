@@ -35,8 +35,8 @@ jobs:
           npx cap add android
           npx cap sync android
           res=android/app/src/main/res
-          rm -rf $res/mipmap-anydpi-v26
-          for d in $res/mipmap-*; do for f in ic_launcher.png ic_launcher_round.png ic_launcher_foreground.png; do cp www/icon-192.png "$d/$f"; done; done
+          cp -r "$GITHUB_WORKSPACE"/android-res/* $res/
+          sed -i 's/#FFFFFF/#1A1B1E/I' $res/values/ic_launcher_background.xml || true
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/FloyoStudio.apk"
       - name: Publish download
