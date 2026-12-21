@@ -97,6 +97,18 @@ button.more2{padding:0 16px;min-height:36px}
 .zt{display:flex;gap:10px;align-items:center}.zt input{flex:1;font-weight:600}
 .zdot{width:28px;height:28px;border-radius:50%;background:var(--c);color:#111;font-weight:700;display:grid;place-items:center;flex:none}
 .zopt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.zopt .chk{min-height:36px}
+.zbox.zlock{pointer-events:none;opacity:.5;border-style:dashed}
+.zbox.zon{z-index:2;box-shadow:0 0 0 2px rgba(0,0,0,.5)}
+.zh{position:absolute;inset:auto;width:30px;height:30px;background:var(--c);border-radius:6px;touch-action:none}
+.zh::after{display:none}
+.zh-nw{left:-6px;top:-6px;cursor:nwse-resize}.zh-ne{right:-6px;top:-6px;cursor:nesw-resize}.zh-se{right:-6px;bottom:-6px;cursor:nwse-resize}.zh-sw{left:-6px;bottom:-6px;cursor:nesw-resize}
+.zh-n,.zh-s{left:calc(50% - 20px);width:40px;height:16px;cursor:ns-resize}.zh-n{top:-6px}.zh-s{bottom:-6px}
+.zh-e,.zh-w{top:calc(50% - 20px);width:16px;height:40px;cursor:ew-resize}.zh-e{right:-6px}.zh-w{left:-6px}
+.zon .zl{left:28px}
+.zprev{overflow:visible}
+.crow button .zdot.sm{width:22px;height:22px;font-size:12px;margin-right:6px;display:inline-grid}
+.crow button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#111}
+.zdot{border:0;padding:0;min-height:28px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -111,7 +123,7 @@ button.more2{padding:0 16px;min-height:36px}
 </style>
 <div class="top"><div class="in">
   <div class="seg" id="views"><button type="button" data-view="create" aria-pressed="true">Create</button><button type="button" data-view="queue" aria-pressed="false">Queue <span id="qn"></span></button><button type="button" data-view="hist" aria-pressed="false">History</button></div>
-  <button type="button" class="pill" id="bal" title="FloTime left, tap to refresh" aria-label="FloTime left">… </button><button type="button" id="gear" aria-label="Settings" style="min-height:40px;padding:0 10px">⚙</button>
+  <button type="button" id="gear" aria-label="Settings" style="min-height:40px;padding:0 10px">⚙</button>
 </div></div>
 
 <style>
@@ -205,12 +217,14 @@ details[open]>summary::after{content:"▴"}
 .qty b{font-size:22px;line-height:1}.qty small{display:block;font-size:11px;color:var(--mut)}
 #go{flex:1;min-height:56px;background:var(--gen);border:0;color:#fff;font-size:20px;font-weight:700;border-radius:var(--r)}
 #go:disabled{opacity:.55}
-#msg{max-width:760px;margin:6px auto 0;font-size:14px;color:var(--mut);min-height:1em}
+.status{display:flex;align-items:center;gap:10px;max-width:760px;margin:8px auto 0}
+#msg{flex:1;font-size:14px;color:var(--mut);min-height:1em;line-height:1.35}
+.status .pill{flex:none;min-height:34px;font-size:14px}
 </style>
 <div class="bar"><div class="in">
   <div class="qty" id="qtyBox"><button type="button" id="qm" aria-label="Fewer">−</button><div><b id="qv">4</b><small>QTY</small></div><button type="button" id="qp" aria-label="More">+</button></div>
   <button type="button" id="go">Generate</button>
-</div><div id="msg"></div></div>
+</div><div class="status"><div id="msg"></div><button type="button" class="pill" id="bal" title="FloTime left, tap to refresh" aria-label="FloTime left">…</button></div></div>
 
 <style>
 .sheetBg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -325,19 +339,22 @@ function lastImg(){for(const j of [...jobs,...hist])for(const o of (j.outputs||[
 const pct=v=>Math.round(v*100);
 function zoneCard(){const bg=S.zbg?lastImg():"",reg=S.regional;
  return `<div class="card"><div class="hd"><h2>${reg?"Zones":"Character / subjects"}</h2>${reg?`<label class="chk" style="min-height:0;margin:0"><input type="checkbox" data-p="zbg" ${S.zbg?"checked":""}>Last image</label>`:""}<button type="button" id="addZone">${I(IC.plus,16)} Zone</button></div>
- ${reg?`<div class="bd" style="padding-bottom:6px"><div id="zprev" class="zprev" style="aspect-ratio:${S.w}/${S.h};width:min(100%,calc(60vh * ${S.w} / ${S.h}));${bg?`background-image:url('${esc(bg)}')`:""}">${S.zones.map((z,i)=>`<div class="zbox" data-z="${i}" style="left:${z.x*100}%;top:${z.y*100}%;width:${z.w*100}%;height:${z.h*100}%;--c:${ZC[i%ZC.length]}"><span class="zl">${i+1} ${esc(z.name)}</span><span class="zh" data-zh="${i}" aria-hidden="true"></span></div>`).join("")}</div>
- <p class="note">Drag a zone to move it, drag its corner to resize. Where zones overlap, both prompts apply. The prompt above covers the whole image.</p></div>`:""}
- ${S.zones.map((z,i)=>`<div class="zrow" style="--c:${ZC[i%ZC.length]}"><div class="zt"><span class="zdot">${i+1}</span><input aria-label="Zone name" data-p="zones.${i}.name" value="${esc(z.name)}"><button type="button" class="ib red" data-zdel="${i}" aria-label="Remove zone">${I(IC.trash)}</button></div>
+ ${reg&&S.zones.length?`<div class="bd" style="padding-bottom:0"><div class="crow" role="group" aria-label="Zone to edit">${S.zones.map((z,i)=>`<button type="button" data-zsel="${i}" aria-pressed="${i===zsel()}" style="--c:${ZC[i%ZC.length]}"><span class="zdot sm">${i+1}</span>${esc(z.name)}</button>`).join("")}</div></div>`:""}
+ ${reg?`<div class="bd" style="padding-bottom:6px"><div id="zprev" class="zprev" style="aspect-ratio:${S.w}/${S.h};width:min(100%,calc(60vh * ${S.w} / ${S.h}));${bg?`background-image:url('${esc(bg)}')`:""}">${S.zones.map((z,i)=>[z,i]).sort((a,b)=>(a[1]===zsel())-(b[1]===zsel())).map(([z,i])=>{const on=i===zsel();return `<div class="zbox ${on?"zon":"zlock"}" data-z="${i}" style="left:${z.x*100}%;top:${z.y*100}%;width:${z.w*100}%;height:${z.h*100}%;--c:${ZC[i%ZC.length]}"><span class="zl">${i+1} ${esc(z.name)}</span>${on?["nw","n","ne","e","se","s","sw","w"].map(d=>`<span class="zh zh-${d}" data-zh="${d}" aria-hidden="true"></span>`).join(""):""}</div>`}).join("")}</div>
+ <p class="note">Pick a zone above, then drag it to move or drag any edge or corner to resize. The other zones stay locked. Where zones overlap, both prompts apply. The prompt above covers the whole image.</p></div>`:""}
+ ${S.zones.map((z,i)=>`<div class="zrow" style="--c:${ZC[i%ZC.length]}"><div class="zt"><button type="button" class="zdot" data-zsel="${i}" aria-label="Edit zone ${i+1} in the preview">${i+1}</button><input aria-label="Zone name" data-p="zones.${i}.name" value="${esc(z.name)}"><button type="button" class="ib red" data-zdel="${i}" aria-label="Remove zone">${I(IC.trash)}</button></div>
   <textarea aria-label="Zone ${i+1} prompt" data-p="zones.${i}.p">${esc(z.p)}</textarea>
   <div class="zopt"><label class="chk"><input type="checkbox" data-p="zones.${i}.char" ${z.char?"checked":""}>Character LoRAs here</label>${reg?`<span class="note" style="margin:0">${pct(z.x)}%, ${pct(z.y)}% · ${pct(z.w)}×${pct(z.h)}%</span>`:""}</div>
   ${reg?`<div class="sl" style="padding:0"><span class="note" style="margin:0">Strength</span><input type="range" aria-label="Zone strength" data-p="zones.${i}.str" data-num="1" min="0.1" max="1.5" step="0.05" value="${esc(z.str)}"><output>${esc(z.str)}</output><span></span></div>`:""}</div>`).join("")}
  ${!reg?`<p class="note" style="padding:0 16px 14px">Regional zones are off, so all of these prompts are joined into one.</p>`:""}</div>`}
 // zone dragging
-let ZD=null;
+let ZD=null;const zsel=()=>Math.min(Math.max(0,+S.zsel||0),Math.max(0,S.zones.length-1));
 document.addEventListener("pointerdown",e=>{const box=e.target.closest(".zbox");if(!box)return;const pv=$("zprev"),r=pv.getBoundingClientRect(),i=+box.dataset.z,z=S.zones[i];
- ZD={i,mode:e.target.dataset.zh!=null?"size":"move",x0:e.clientX,y0:e.clientY,W:r.width,H:r.height,z0:{...z},box};box.setPointerCapture(e.pointerId);box.classList.add("act");e.preventDefault()});
+ if(!box.classList.contains("zon"))return;ZD={i,mode:e.target.dataset.zh||"move",x0:e.clientX,y0:e.clientY,W:r.width,H:r.height,z0:{...z},box};box.setPointerCapture(e.pointerId);box.classList.add("act");e.preventDefault()});
 document.addEventListener("pointermove",e=>{if(!ZD)return;const dx=(e.clientX-ZD.x0)/ZD.W,dy=(e.clientY-ZD.y0)/ZD.H,z=S.zones[ZD.i],o=ZD.z0,cl=(v,a,b)=>Math.min(b,Math.max(a,v)),q=v=>Math.round(v*100)/100;
- if(ZD.mode==="move"){z.x=q(cl(o.x+dx,0,1-o.w));z.y=q(cl(o.y+dy,0,1-o.h))}else{z.w=q(cl(o.w+dx,0.05,1-o.x));z.h=q(cl(o.h+dy,0.05,1-o.y))}
+ const m=ZD.mode,M=0.05;if(m==="move"){z.x=q(cl(o.x+dx,0,1-o.w));z.y=q(cl(o.y+dy,0,1-o.h))}else{
+  if(m.includes("e"))z.w=q(cl(o.w+dx,M,1-o.x));if(m.includes("s"))z.h=q(cl(o.h+dy,M,1-o.y));
+  if(m.includes("w")){const nx=cl(o.x+dx,0,o.x+o.w-M);z.x=q(nx);z.w=q(o.x+o.w-nx)}if(m.includes("n")){const ny=cl(o.y+dy,0,o.y+o.h-M);z.y=q(ny);z.h=q(o.y+o.h-ny)}}
  Object.assign(ZD.box.style,{left:z.x*100+"%",top:z.y*100+"%",width:z.w*100+"%",height:z.h*100+"%"})});
 document.addEventListener("pointerup",()=>{if(!ZD)return;ZD=null;snap();render()});
 function paramsCard(){const w=S.wf;const common=`${F("sampler","Sampler","sel",{list:SAMPLERS})}${F("scheduler","Scheduler","sel",{list:SCHEDS})}
@@ -384,7 +401,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
  else if(d.pick)openPicker(d.pick);
  else if(d.thumb)setThumb(d.thumb);
  else if(b.id==="addLora")pickLora(-1);
- else if(b.id==="addZone"){S.zones.push({name:"Zone "+(S.zones.length+1),x:0.25,y:0.25,w:0.5,h:0.5,str:1,char:false,p:""});render();snap()}
+ else if(d.zsel!==undefined){S.zsel=+d.zsel;render();snap()}
+ else if(b.id==="addZone"){S.zsel=S.zones.length;S.zones.push({name:"Zone "+(S.zones.length+1),x:0.25,y:0.25,w:0.5,h:0.5,str:1,char:false,p:""});render();snap()}
  else if(d.zdel){S.zones.splice(+d.zdel,1);render();snap()}
  else if(b.id==="swapCk")pickCkpt();
  else if(b.id==="chWf")sheet("Workflow",Object.entries(WF).map(([k,[n,s]])=>({label:n,sub:s,act:()=>{S.wf=k;render();snap()}})));
