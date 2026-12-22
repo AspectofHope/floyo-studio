@@ -146,7 +146,7 @@ main{max-width:760px;margin:0 auto;padding:12px max(14px,4vw) 120px}
 .ok{color:var(--ok)}
 .sl{display:grid;grid-template-columns:52px minmax(0,1fr) 56px 52px;gap:12px;align-items:center;padding:0 16px 14px}
 .sl button{padding:0;font-size:22px}
-.sl output{font-weight:800;font-size:18px;text-align:right}
+.sl output{font-weight:800;font-size:18px;text-align:right;overflow:hidden;white-space:nowrap}
 input[type=range]{accent-color:var(--blue);min-height:32px;padding:0;border:0;background:none}
 .lr{border-top:1px solid var(--line);background:#212226}
 .scope{display:flex;gap:6px;padding:0 16px 14px;flex-wrap:wrap}
@@ -387,7 +387,7 @@ function render(){
 document.addEventListener("input",e=>{const t=e.target,p=t.dataset?.p;if(!p)return;
  let v=t.type==="checkbox"?t.checked:t.value;if(t.dataset.num)v=v===""?"":Number(v);sv(p,v);
  if(t.dataset.link)sv(t.dataset.link,v);
- const o=t.parentElement.querySelector("output");if(o)o.textContent=t.type==="range"&&String(p).includes("loras")?Number(v).toFixed(2):v;
+ const o=t.type==="range"?t.parentElement.querySelector("output"):null;if(o)o.textContent=t.type==="range"&&String(p).includes("loras")?Number(v).toFixed(2):v;
  if(t.type==="checkbox"||t.tagName==="SELECT")render();snap()});
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.closest("#sheet"))return;const d=b.dataset;
  if(d.view){S.view=d.view;render();snap();window.scrollTo({top:0})}
