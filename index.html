@@ -119,6 +119,7 @@ main{padding:8px 6px 130px}
 .gh{padding:12px}.prompt{padding:12px 12px 0}button.more2{padding:0 12px}.rchips{padding:10px 12px 2px}.err{margin:8px 12px 0}
 .tiles{gap:6px;padding:10px 8px 8px}
 .gcard{margin:0 0 10px}
+.zneg{min-height:60px;border-color:rgba(250,82,82,.35)}
 </style>
 </head>
 <body>
@@ -354,6 +355,7 @@ function zoneCard(){const bg=S.zbg?lastImg():"",reg=S.regional;
  <p class="note">Pick a zone above, then drag it to move or drag any edge or corner to resize. The other zones stay locked. Where zones overlap, both prompts apply. The prompt above covers the whole image.</p></div>`:""}
  ${S.zones.map((z,i)=>`<div class="zrow" style="--c:${ZC[i%ZC.length]}"><div class="zt"><button type="button" class="zdot" data-zsel="${i}" aria-label="Edit zone ${i+1} in the preview">${i+1}</button><input aria-label="Zone name" data-p="zones.${i}.name" value="${esc(z.name)}"><button type="button" class="ib red" data-zdel="${i}" aria-label="Remove zone">${I(IC.trash)}</button></div>
   <textarea aria-label="Zone ${i+1} prompt" data-p="zones.${i}.p">${esc(z.p)}</textarea>
+  <textarea class="zneg" aria-label="Zone ${i+1} negative prompt" placeholder="Negative for this zone only, e.g. brown hair, harness, collar" data-p="zones.${i}.n">${esc(z.n||"")}</textarea>
   <div class="zopt"><label class="chk"><input type="checkbox" data-p="zones.${i}.char" ${z.char?"checked":""}>Character LoRAs here</label>${reg?`<span class="note" style="margin:0">${pct(z.x)}%, ${pct(z.y)}% · ${pct(z.w)}×${pct(z.h)}%</span>`:""}</div>
   ${reg?`<div class="sl" style="padding:0"><span class="note" style="margin:0">Strength</span><input type="range" aria-label="Zone strength" data-p="zones.${i}.str" data-num="1" min="0.1" max="1.5" step="0.05" value="${esc(z.str)}"><output>${esc(z.str)}</output><span></span></div>`:""}</div>`).join("")}
  ${!reg?`<p class="note" style="padding:0 16px 14px">Regional zones are off, so all of these prompts are joined into one.</p>`:""}</div>`}
@@ -467,14 +469,19 @@ function base(A,list){A["1"]={class_type:"CheckpointLoaderSimple",inputs:{ckpt_n
  list.forEach((l,i)=>{const id=String(100+i);A[id]={class_type:"LoraLoader",inputs:{lora_name:l.n,strength_model:+l.m,strength_clip:+(l.split?l.c:l.m),model,clip}};model=[id,0];clip=[id,1]});return {model,clip}}
 const allL=()=>S.loras.filter(l=>l.n&&l.scope!=="char"),charL=()=>S.loras.filter(l=>l.n&&l.scope==="char");
 function conds(A){const Z=S.zones.filter(z=>String(z.p||"").trim());
- if(!S.regional){const b=base(A,[...allL(),...charL()]);return {model:b.model,pos:enc(A,"5",[S.glob,...Z.map(z=>z.p)].join(",\n"),b.clip),neg:enc(A,"6",S.neg,b.clip)}}
+ const ZN=S.zones.filter(z=>String(z.n||"").trim());
+ if(!S.regional){const b=base(A,[...allL(),...charL()]);return {model:b.model,pos:enc(A,"5",[S.glob,...Z.map(z=>z.p)].join(",\n"),b.clip),neg:enc(A,"6",[S.neg,...ZN.map(z=>z.n)].join(",\n"),b.clip)}}
  const b=base(A,allL());let pos=enc(A,"5",S.glob,b.clip),hc=null;
  if(Z.some(z=>z.char)){let prev=null;charL().forEach((l,i)=>{const id=String(200+i);A[id]={class_type:"CreateHookLora",inputs:{lora_name:l.n,strength_model:+l.m,strength_clip:+(l.split?l.c:l.m),...(prev?{prev_hooks:prev}:{})}};prev=[id,0]});
   if(prev){A["21"]={class_type:"SetClipHooks",inputs:{clip:b.clip,hooks:prev,apply_to_conds:true,schedule_clip:false}};hc=["21",0]}}
  Z.forEach((z,i)=>{const id=300+i*3,c=enc(A,String(id),z.p,z.char&&hc?hc:b.clip);
   A[String(id+1)]={class_type:"ConditioningSetAreaPercentage",inputs:{conditioning:c,x:+z.x,y:+z.y,width:+z.w,height:+z.h,strength:+z.str||1}};
   A[String(id+2)]={class_type:"ConditioningCombine",inputs:{conditioning_1:pos,conditioning_2:[String(id+1),0]}};pos=[String(id+2),0]});
- return {model:b.model,pos,neg:enc(A,"6",S.neg,b.clip)}}
+ let neg=enc(A,"6",S.neg,b.clip);
+ ZN.forEach((z,i)=>{const id=500+i*3,c=enc(A,String(id),z.n,z.char&&hc?hc:b.clip);
+  A[String(id+1)]={class_type:"ConditioningSetAreaPercentage",inputs:{conditioning:c,x:+z.x,y:+z.y,width:+z.w,height:+z.h,strength:+z.str||1}};
+  A[String(id+2)]={class_type:"ConditioningCombine",inputs:{conditioning_1:neg,conditioning_2:[String(id+1),0]}};neg=[String(id+2),0]});
+ return {model:b.model,pos,neg}}
 const need=()=>{if(!S.img.path)throw new Error("Pick an input image first.")};
 const B={
  txt(seed){const A={},c=conds(A);let pos=c.pos,neg=c.neg,p=S.pose;
