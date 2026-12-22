@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:dark;--bg:#1a1b1e;--card:#25262b;--card2:#2c2e33;--ink:#e9ecef;--mut:#909296;--line:#373a40;--blue:#4dabf7;--blueBg:rgba(34,139,230,.18);--gen:#f59f00;--ok:#40c057;--bad:#fa5252;--r:8px}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
+html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;border-radius:var(--r);border:1px solid var(--line);background:var(--card2);padding:0 14px;cursor:pointer}
@@ -188,7 +188,7 @@ details[open]>summary::after{content:"▴"}
 .lb .ctl>*{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:var(--r);background:#2c2e33;color:#fff;border:0;text-decoration:none;font-weight:600}
 </style>
 <style>
-.hbar{position:sticky;top:61px;z-index:4;background:var(--bg);padding:8px 0 10px;display:flex;flex-direction:column;gap:8px}
+.hbar{position:sticky;top:var(--topH,61px);z-index:4;background:var(--bg);padding:8px 0 10px;display:flex;flex-direction:column;gap:8px}
 .crow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .crow button{flex:none;min-height:38px;border-radius:999px;font-size:14px;font-weight:600;padding:0 14px}
 .crow button[aria-pressed=true]{background:#228be6;border-color:#228be6;color:#fff}
@@ -706,6 +706,8 @@ function loadModels(){const d=LS.get("models",{});(d.ckpts||[]).forEach(n=>!ckpt
 $("go").addEventListener("click",()=>generate().catch(e=>{msg(String(e.message||e));$("go").disabled=false}));
 
 // ---------- start ----------
+const setTopH=()=>document.documentElement.style.setProperty("--topH",(document.querySelector(".top")?.offsetHeight||61)+"px");
+setTopH();addEventListener("resize",setTopH);
 try{const st=JSON.parse(localStorage.getItem("state")||"null");if(st)S=loadState(st)}catch(e){}
 loadModels();loadHist();render();
 if(!KEY){$("bal").innerHTML=I(IC.clock,18)+" –";msg("Tap ⚙ and add your Floyo API key to start.")}else{refreshBalance().catch(()=>{});loadLoras()}
