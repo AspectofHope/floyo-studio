@@ -656,12 +656,21 @@ function editTags(list,done,addOnly){const cur=addOnly?[]:(meta(list[0]).tags||[
   ...(!addOnly&&cur.length?[{sep:1},...cur.map(t=>({label:"Remove #"+t,danger:1,act:()=>{setMeta(list,{tags:cur.filter(x=>x!==t)});done()}}))]:[])],
   {ph:addOnly?"New tags, comma separated":"e.g. vulcan, nightclub, finished",act:v=>{const add=v.split(",").map(x=>x.trim().replace(/^#/,"").toLowerCase()).filter(Boolean);list.forEach(o=>setMeta([o],{tags:[...new Set([...(addOnly?(meta(o).tags||[]):cur),...add])]}));done()}});
  setTimeout(()=>{const i=$("shIn");if(i&&!addOnly)i.value=cur.join(", ")},0)}
-async function syncFromFloyo(){const btn=$("hsync");btn.disabled=true;btn.textContent="Loading…";let added=0,cursor=null;
- try{for(let page=0;page<6;page++){const q=[["limit","50"],["sort","requested_at.desc"],[expandStyle==="arr"?"expand[]":"expand","outputs"]];if(cursor)q.push(["cursor",cursor]);
-   const r=await api("GET","/runs",{q});for(const run of r.runs||[]){if([...jobs,...hist].some(j=>j.id===run.id))continue;const o=outs(run).filter(x=>!x.temp);if(run.status!=="complete"||!o.length)continue;
-    hist.push({id:run.id,name:run.name,wf:/hires/i.test(run.name)?"hires":/tile|upscale/i.test(run.name)?"up":/face/i.test(run.name)?"face":/fix|bg/i.test(run.name)?"area":"txt",seed:"",w:2,h:3,qty:o.length,status:"complete",flotime:run.flotime_ms,at:Date.parse(run.requested_at)||0,state:"",outputs:o.map(x=>({...x,url:"",t:0}))});added++}
+async function listRuns(cursor){const base=[["limit","50"],["sort","requested_at.desc"]];if(cursor)base.push(["cursor",cursor]);
+ for(const st of [expandStyle,expandStyle==="arr"?"plain":"arr"]){let r;try{r=await api("GET","/runs",{q:[...base,[st==="arr"?"expand[]":"expand","outputs"]]})}catch(e){if(e.status===-1||e.status===401)throw e;continue}
+  if((r.runs||[]).some(x=>Array.isArray(x.outputs))){if(st!==expandStyle){expandStyle=st;localStorage.setItem("floyo_expand",st)}return {r,full:true}}if(!(r.runs||[]).length)return {r,full:true}}
+ return {r:await api("GET","/runs",{q:base}),full:false}}
+async function syncFromFloyo(){const btn=$("hsync");btn.disabled=true;btn.textContent="Loading…";let added=0,cursor=null,seen=0;
+ const guess=n=>/hires/i.test(n)?"hires":/tile|upscale/i.test(n)?"up":/face/i.test(n)?"face":/fix|bg|area/i.test(n)?"area":"txt";
+ try{for(let page=0;page<6;page++){const {r,full}=await listRuns(cursor);
+   for(const run of r.runs||[]){seen++;if([...jobs,...hist].some(j=>j.id===run.id))continue;if(run.status!=="complete")continue;
+    let o=full?outs(run).filter(x=>!x.temp):null;
+    if(!full){try{const d=await getRun(run.id);o=outs(d).filter(x=>!x.temp)}catch(e){continue}}
+    if(!o.length)continue;
+    hist.push({id:run.id,name:run.name,wf:guess(run.name||""),seed:"",w:2,h:3,qty:o.length,status:"complete",flotime:run.flotime_ms,at:Date.parse(run.requested_at)||0,state:"",outputs:o.map(x=>full?{...x,url:"",t:0}:x)});added++;
+    btn.textContent=`Loading… ${added} runs`}
    if(!r.has_more||!r.cursor)break;cursor=r.cursor}
-  persistRuns();msg(added?`Added ${added} older runs.`:"Nothing new on Floyo.")}catch(e){msg(e.status===-1?blockedMsg:"Load failed: "+e.message)}
+  persistRuns();msg(added?`Added ${added} runs from Floyo.`:seen?"All your Floyo runs are already here.":"Floyo returned no runs.")}catch(e){msg(e.status===-1?blockedMsg:"Load failed: "+e.message)}
  btn.disabled=false;btn.textContent="Load older runs from Floyo";drawHist()}
 function imgMenu(j,o){const use=wf=>()=>{S.img={path:o.path,name:o.n,w:j.w,h:j.h};S.wf=wf;S.view="create";render();snap();window.scrollTo({top:0});msg("Ready: "+WF[wf][0]+" on "+o.n)};
  const remix=keep=>()=>{let st;try{st=JSON.parse(j.state)}catch(e){msg("No saved settings for this run.");return}S=loadState(st);S.view="create";if(keep){S.seedMode="fixed";S.seed=j.seed}else S.seedMode="random";render();snap();window.scrollTo({top:0});msg(keep?"Remixed with the same seed.":"Remixed with a new seed.")};
