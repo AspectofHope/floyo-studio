@@ -542,6 +542,10 @@ async function api(method,path,{q,body,form}={}){if(!KEY)throw new ApiErr("Add y
  const h={Authorization:"Bearer "+KEY,Accept:"application/json"};let b;
  if(body){h["Content-Type"]="application/json";b=JSON.stringify(body)}
  if(form){h["Content-Type"]="application/x-www-form-urlencoded";b=new URLSearchParams(form).toString()}
+ const CH=window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.CapacitorHttp;
+ if(CH){let n;try{n=await CH.request({url:u.toString(),method,headers:h,data:body?body:form?new URLSearchParams(form).toString():undefined})}catch(e){throw new ApiErr(String(e?.message||"BLOCKED"),-1)}
+  let j=n.data;if(typeof j==="string"){try{j=JSON.parse(j)}catch(e){j={message:j}}}j=j||{};
+  if(n.status<200||n.status>=300){const er=j.error;throw new ApiErr((typeof er==="object"?(er.message||er.code):er)||j.message||("HTTP "+n.status),n.status)}return j}
  let r;try{r=await fetch(u,{method,headers:h,body:b})}catch(e){throw new ApiErr("BLOCKED",-1)}
  const t=await r.text();let j={};try{j=JSON.parse(t)}catch(e){}
  if(!r.ok){const er=j.error;throw new ApiErr((typeof er==="object"?(er.message||er.code):er)||j.message||("HTTP "+r.status),r.status)}return j}
