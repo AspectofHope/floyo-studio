@@ -500,7 +500,7 @@ const B={
     A["13"]={class_type:"ControlNetLoader",inputs:{control_net_name:p.cn}};A["14"]={class_type:"ControlNetApplyAdvanced",inputs:{positive:pos,negative:neg,control_net:["13",0],image:sk,strength:+p.str,start_percent:0,end_percent:+p.end}};pos=["14",0];neg=["14",1]}
    if(dp.on){A["15"]={class_type:"DepthAnythingPreprocessor",inputs:{image:["11",0],ckpt_name:dp.pre||"depth_anything_vitl14.pth",resolution:1024}};
     A["16"]={class_type:"ControlNetLoader",inputs:{control_net_name:dp.cn}};A["18"]={class_type:"ControlNetApplyAdvanced",inputs:{positive:pos,negative:neg,control_net:["16",0],image:["15",0],strength:+dp.str,start_percent:0,end_percent:+dp.end}};pos=["18",0];neg=["18",1]}}
-  let model=c.model;if(c.couple&&c.couple.length){const inp={model,base_cond:pos};c.couple.forEach((r,i)=>{inp["cond_"+(i+1)]=r.c;inp["mask_"+(i+1)]=r.m});A["30"]={class_type:"AttentionCouplePPM",inputs:inp};model=["30",0]}
+  let model=c.model;if(c.couple&&c.couple.length){A["31"]={class_type:"SolidMask",inputs:{value:1,width:+S.w,height:+S.h}};const inp={model,base_cond:pos,base_mask:["31",0]};c.couple.forEach((r,i)=>{inp["cond_"+(i+1)]=r.c;inp["mask_"+(i+1)]=r.m});A["30"]={class_type:"AttentionCouplePPM",inputs:inp};model=["30",0]}
   A["7"]={class_type:"EmptyLatentImage",inputs:{width:+S.w,height:+S.h,batch_size:+S.qty}};
   const l=ks(A,"8",model,pos,neg,["7",0],S.steps,1,seed);A["9"]={class_type:"VAEDecode",inputs:{samples:l,vae:["1",2]}};A["10"]={class_type:"SaveImage",inputs:{images:["9",0],filename_prefix:"studio_txt"}};return {A,w:+S.w,h:+S.h}},
  hires(seed){need();const A={},c=conds(A),h=S.hires;
